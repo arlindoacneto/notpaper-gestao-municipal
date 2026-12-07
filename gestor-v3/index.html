@@ -171,6 +171,15 @@ tr.tot td { font-weight: 700; border-top: 2px solid var(--ink); border-bottom: 0
 .ia-stat.ok { background: color-mix(in srgb, var(--accent) 12%, transparent); color: var(--ink); }
 .ia-stat.off { background: color-mix(in srgb, #E8A33D 18%, transparent); color: var(--ink); }
 .ia-stat .mini { margin-left: 6px; }
+.ia-pt { padding: 0 14px; gap: 8px; font-size: 14px; white-space: nowrap; }
+.ia-pt i { width: 11px; height: 11px; border-radius: 50%; background: #9AA3B2; flex: none; }
+.ia-pt.on { border-color: color-mix(in srgb, #F5C400 65%, var(--line)); }
+.ia-pt.on i { background: #F5C400; box-shadow: 0 0 0 3px color-mix(in srgb, #F5C400 35%, transparent); }
+.ia-pt.off { border-color: color-mix(in srgb, #E5484D 60%, var(--line)); }
+.ia-pt.off i { background: #E5484D; box-shadow: 0 0 0 3px color-mix(in srgb, #E5484D 28%, transparent); }
+.ia-pt.wait i { animation: iaPulso 1.1s ease-in-out infinite; }
+@keyframes iaPulso { 50% { opacity: .25; } }
+@media (max-width: 520px) { .ia-pt { display: none; } #iaB { position: relative; } body[data-ia] #iaB::after { content: ""; position: absolute; top: -4px; right: -4px; width: 13px; height: 13px; border-radius: 50%; border: 2px solid var(--bg); background: #E5484D; } body[data-ia="on"] #iaB::after { background: #F5C400; } body[data-ia="wait"] #iaB::after { background: #9AA3B2; } }
 .btn, .pill { white-space: nowrap; flex: 0 0 auto; }
 .card .big strong { white-space: nowrap; }
 @media (max-width: 1280px) { .perfil > span { display: none; } }
@@ -398,6 +407,7 @@ svg.mapa .hit:hover .m-eq, svg.mapa .hit:hover .m-ob, svg.mapa .hit:hover .m-lc 
       <button class="btn menu-b" id="menuB" aria-label="Abrir menu"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
       <div class="crumb" id="crumb"></div>
       <div class="sp"></div>
+      <button class="btn ia-pt wait" id="iaPt" type="button" aria-live="polite" title="Verificando a IA…"><i aria-hidden="true"></i><span class="lbl-txt" id="iaPtTxt">Verificando IA</span></button>
       <span class="pill" title="Todos os números desta demonstração são fictícios">Dados fictícios</span>
       <label class="perfil"><span class="lbl-txt">Ver como</span><select id="perfilSel" aria-label="Ver como (perfil)"></select></label>
       <button class="btn" id="prontasB"><svg viewBox="0 0 24 24"><path d="M9 5h11M9 12h11M9 19h11M4 5h.01M4 12h.01M4 19h.01"/></svg><span class="lbl-txt">Perguntas prontas</span></button>
@@ -2060,7 +2070,17 @@ var IA_MSG = {
   recusada: "A IA foi recusada para esta página. Toque em “Reativar a IA”, ligue a permissão e recarregue a página.",
   indisponivel: "A IA não está disponível nesta visualização: conta fora da organização dona da página, app de celular ou conta sem acesso à IA. Abra no navegador do computador, logado na conta dona da página."
 };
+function iaPonto() {
+  var p = document.getElementById("iaPt"), t = document.getElementById("iaPtTxt"); if (!p) return;
+  var on = !!IA.sample, wait = !on && IA.motivo === "aguardando";
+  document.body.setAttribute("data-ia", on ? "on" : wait ? "wait" : "off");
+  p.className = "btn ia-pt " + (on ? "on" : wait ? "wait" : "off");
+  t.textContent = on ? "IA ligada" : wait ? "Verificando IA" : "IA desligada";
+  var dica = on ? "IA conectada: responde qualquer pergunta com os dados desta base." : (IA_MSG[IA.motivo] || IA_MSG.indisponivel);
+  p.title = dica; p.setAttribute("aria-label", t.textContent + ". " + dica);
+}
 function iaStatus() {
+  iaPonto();
   var b = document.getElementById("iaStat"); if (!b) return;
   if (IA.sample) { b.className = "ia-stat ok"; b.innerHTML = "✨ IA ligada: responde qualquer pergunta com os dados desta base."; var n = document.getElementById("iaNote"); if (n && /cópia pública|IA livre|pergunta planejada/.test(n.textContent)) n.textContent = "A resposta usa somente os dados desta base de demonstração."; return; }
   b.className = "ia-stat off"; b.innerHTML = esc(IA_MSG[IA.motivo] || IA_MSG.indisponivel) + (IA.motivo === "recusada" && IA.perm ? ' <button type="button" class="mini" id="iaReat">Reativar a IA</button>' : "");
@@ -2077,6 +2097,8 @@ if (window.claude && window.claude.use) {
   window.claude.use("downloads").then(function (x) { AST.dl = x; });
   window.claude.use("db").then(function (d) { if (d) { MP.db = d; DSP.db = d; TRM.db = d; mpCarregar(); mpRedesenha(); dspCarregar(); trmCarregar(); } });
 }
+iaPonto();
+document.getElementById("iaPt").onclick = function () { abrirIA("livre"); };
 function abrirDeIA(det) {
   if (!det) return;
   var u = IA.ultima, aba = IA.aba;
