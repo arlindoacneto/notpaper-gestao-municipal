@@ -2277,27 +2277,48 @@ function perguntar(qx) {
 var rec = null;
 function falar() {
   var b = document.getElementById("mic"), inp = document.getElementById("qIn"), note = document.getElementById("iaNote");
+  /* grava até a pessoa tocar em Parar ou ficar 3,5 s em silêncio depois de falar; não corta a frase na primeira pausa */
+  var SIL = 3500, ESPERA = 10000;
   if (IA.dict) {
-    if (IA.dict.active()) { IA.dict.stop(); return; }
-    var p = IA.dict.start({ language: "pt-BR" });
-    IA.dict.onFinal(function (e) { inp.value = (inp.value ? inp.value : "") + (inp.value ? e.text : e.text.replace(/^\s+/, "")); });
-    IA.dict.onPartial(function (e) { if (e.text) note.textContent = "Ouvindo: " + e.text; });
-    IA.dict.onState(function (e) { b.classList.toggle("live", e.state !== "idle"); b.lastChild.textContent = e.state === "idle" ? "Falar" : "Parar"; if (e.state === "idle") { note.textContent = inp.value ? "Entendi. Toque em Perguntar ou corrija o texto." : ({ not_granted: "O microfone não foi autorizado.", unavailable: "Ditado indisponível neste aparelho. Digite a pergunta.", upstream_error: "Falha no microfone. Tente de novo." }[e.reason] || ""); if (inp.value && (e.reason === "stopped" || e.reason === "viewer_stopped")) perguntar(); } });
-    p.catch(function (e) { note.textContent = { not_granted: "O microfone não foi autorizado. Digite a pergunta.", unavailable: "Ditado indisponível neste aparelho. Digite a pergunta.", no_gesture: "Toque de novo em Falar." }[e.code] || "Não foi possível usar o microfone."; });
+    var D = IA.dict;
+    if (D.active()) { IA.falaFim = "pessoa"; clearTimeout(IA.falaT); D.stop(); return; }
+    var base = inp.value.trim();
+    IA.falaFim = ""; IA.falaTxt = base;
+    function el(id) { return document.getElementById(id); }
+    function junta(extra) { var t = (IA.falaTxt + " " + (extra || "")).replace(/\s+/g, " ").trim(); var i = el("qIn"); if (i) i.value = t; return t; }
+    function silencio(ms) { clearTimeout(IA.falaT); IA.falaT = setTimeout(function () { if (D.active()) { IA.falaFim = "silencio"; D.stop(); } }, ms); }
+    if (!IA.dictLigado) { IA.dictLigado = true;
+      D.onFinal(function (e) { if (!e || !e.text) return; IA.falaTxt = (IA.falaTxt + " " + e.text).replace(/\s+/g, " ").trim(); junta(""); silencio(SIL); });
+      D.onPartial(function (e) { if (!e || !e.text) return; junta(e.text); var n = el("iaNote"); if (n) n.textContent = "Ouvindo… toque em Parar quando terminar."; silencio(SIL); });
+      D.onState(function (e) { var m = el("mic"), n = el("iaNote"), i = el("qIn"); var ouvindo = e.state !== "idle";
+        if (m) { m.classList.toggle("live", ouvindo); m.lastChild.textContent = ouvindo ? "Parar" : "Falar"; }
+        if (ouvindo) return;
+        clearTimeout(IA.falaT); var quem = IA.falaFim; IA.falaFim = "";
+        var tem = i && i.value.trim();
+        if (tem && (quem === "pessoa" || quem === "silencio")) { if (n) n.textContent = "Entendi. Buscando a resposta…"; perguntar(); return; }
+        if (n) n.textContent = tem ? "O microfone parou. Toque em Falar para continuar a frase, ou em Perguntar." : ({ not_granted: "O microfone não foi autorizado.", unavailable: "Ditado indisponível neste aparelho. Digite a pergunta.", upstream_error: "Falha no microfone. Tente de novo." }[e.reason] || "Não ouvi nada. Toque em Falar e fale a pergunta.");
+      });
+    }
+    var p = D.start({ language: "pt-BR" });
+    note.textContent = "Ouvindo… fale com calma. Toque em Parar quando terminar.";
+    silencio(ESPERA);
+    p.catch(function (e) { clearTimeout(IA.falaT); note.textContent = { not_granted: "O microfone não foi autorizado. Digite a pergunta.", unavailable: "Ditado indisponível neste aparelho. Digite a pergunta.", no_gesture: "Toque de novo em Falar." }[e && e.code] || "Não foi possível usar o microfone."; });
     return;
   }
   var R = window.SpeechRecognition || window.webkitSpeechRecognition; if (!R) return;
-  if (rec) { try { rec.stop(); } catch (x) {} return; }
-  var falhou = false;
-  function solta() { b.classList.remove("live"); b.lastChild.textContent = "Falar"; rec = null; }
-  rec = new R(); rec.lang = "pt-BR"; rec.continuous = false; rec.interimResults = !IOS; rec.maxAlternatives = 1;
-  rec.onstart = function () { note.textContent = "Ouvindo… fale a pergunta."; };
-  rec.onresult = function (e) { var t = ""; for (var i = 0; i < e.results.length; i++) t += e.results[i][0].transcript; inp.value = t; note.textContent = "Entendi: " + t; };
-  rec.onerror = function (e) { falhou = true;
+  if (rec) { rec.porMim = true; try { rec.stop(); } catch (x) {} return; }
+  var falhou = false, base0 = inp.value.trim(), tSil = null;
+  function solta() { clearTimeout(tSil); b.classList.remove("live"); b.lastChild.textContent = "Falar"; rec = null; }
+  function silencio(ms) { clearTimeout(tSil); tSil = setTimeout(function () { if (rec) { rec.porMim = true; try { rec.stop(); } catch (x) {} } }, ms); }
+  rec = new R(); rec.lang = "pt-BR"; rec.continuous = !IOS; rec.interimResults = !IOS; rec.maxAlternatives = 1;
+  rec.onstart = function () { note.textContent = "Ouvindo… fale com calma. Toque em Parar quando terminar."; silencio(ESPERA); };
+  rec.onresult = function (e) { var t = ""; for (var i = 0; i < e.results.length; i++) t += e.results[i][0].transcript + " "; t = (base0 + " " + t).replace(/\s+/g, " ").trim(); inp.value = t; note.textContent = "Ouvindo… toque em Parar quando terminar."; silencio(SIL); };
+  rec.onerror = function (e) { if (e.error === "no-speech" && inp.value.trim()) return; falhou = true;
     var dica = IOS ? " Toque no campo de texto e use o microfone 🎤 do teclado do iPhone." : " Digite a pergunta ou use as perguntas prontas.";
     note.textContent = ({ "not-allowed": "O navegador não liberou o microfone para esta página.", "service-not-allowed": IOS ? "O iPhone não liberou o reconhecimento de voz para o navegador (Ajustes › Geral › Teclado › Ativar Ditado)." : "O reconhecimento de voz está desligado neste navegador.", "no-speech": "Não ouvi nada. Fale mais perto do microfone.", "audio-capture": "Nenhum microfone encontrado neste aparelho.", network: "A voz do navegador precisa de internet.", aborted: IOS ? "O iPhone interrompeu o reconhecimento de voz do navegador." : "O aparelho interrompeu o microfone." }[e.error] || "Falha na voz (" + e.error + ").") + dica;
     solta(); };
-  rec.onend = function () { solta(); if (!falhou && inp.value.trim()) perguntar(); };
+  rec.onend = function () { var r = rec; solta(); if (falhou || !inp.value.trim()) return;
+    if (IOS || (r && r.porMim)) perguntar(); else note.textContent = "O microfone parou. Toque em Falar para continuar a frase, ou em Perguntar."; };
   b.classList.add("live"); b.lastChild.textContent = "Parar";
   try { rec.start(); } catch (x) { falhou = true; note.textContent = "Não foi possível abrir o microfone." + (IOS ? " Use o microfone 🎤 do teclado do iPhone." : ""); solta(); }
 }
