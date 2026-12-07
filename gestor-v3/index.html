@@ -214,6 +214,14 @@ body.falando #prontasB { padding: 0 12px; } body.falando #prontasB .lbl-txt { di
 .ans-q small { display: block; font: 600 11.5px var(--f-body); letter-spacing: 1.4px; text-transform: uppercase; opacity: .85; }
 .ans-q p { margin: 4px 0 0; font: 600 19px/1.35 var(--f-display); }
 .ans .resp { margin-top: 14px; }
+.hist { margin: 0 0 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+.hist summary { cursor: pointer; padding: 10px 14px; font: 600 13.5px var(--f-body); color: var(--muted, inherit); }
+.hist ol { margin: 0; padding: 0 14px 12px 32px; display: grid; gap: 10px; }
+.hist li b { display: block; font-weight: 700; }
+.hist li span { display: block; font-size: 14px; line-height: 1.45; opacity: .85; }
+.seguir { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line); }
+.seguir h4 { margin: 0 0 8px; font: 700 15px var(--f-display); }
+.seguir .note { margin: 8px 0 0; }
 .ans .rt { font-size: 17px; line-height: 1.6; }
 .ans-volta { margin-top: 20px; padding-bottom: 8px; }
 .ans-volta .btn { width: 100%; min-height: 52px; font-size: 16px; }
@@ -2131,7 +2139,7 @@ function abrirIA(aba, pre) {
     b.innerHTML = '<p class="lead">Respostas calculadas na hora a partir da base. Comece pelas suas perguntas padrão.</p><div class="qlist"><div id="mpBox">' + mpHtml() + "</div>" + grupos.map(function (g, gi) { return "<h4>Planejadas · " + esc(g[0]) + "</h4>" + g[1].map(function (p, i) { return '<div class="q-row"><button data-g="' + gi + '" data-i="' + i + '">' + esc(p.q) + '</button><button class="mini" data-add-g="' + gi + '" data-add-i="' + i + '" aria-label="Tornar padrão" title="Tornar padrão">+</button></div>'; }).join(""); }).join("") + '</div><div id="iaOut"></div>' + mpNota();
     mpBind();
     b.querySelectorAll("[data-add-g]").forEach(function (x) { x.onclick = function () { var q = grupos[+x.dataset.addG][1][+x.dataset.addI].q; if (MP.itens.some(function (y) { return y.q === q; })) { toast("Essa pergunta já é padrão."); return; } mpSalvar(MP.itens.concat([{ id: "q" + Date.now().toString(36), q: q }])); toast("Pergunta incluída como padrão."); }; });
-    b.querySelectorAll(".qlist [data-g]").forEach(function (x) { x.onclick = function () { var p = grupos[+x.dataset.g][1][+x.dataset.i], r = p.a(); mostra(p.q, r.t || "Nada a apontar nesta base.", r.g, "Resposta planejada · calculada da base de demonstração"); }; });
+    b.querySelectorAll(".qlist [data-g]").forEach(function (x) { x.onclick = function () { var p = grupos[+x.dataset.g][1][+x.dataset.i], r = p.a(); IA.conv = []; mostra(p.q, r.t || "Nada a apontar nesta base.", r.g, "Resposta planejada · calculada da base de demonstração"); }; });
   } else {
     var micOk = !!IA.dict || (!!(window.SpeechRecognition || window.webkitSpeechRecognition) && window.top === window);
     b.innerHTML = '<p class="lead">Pergunte com suas palavras sobre orçamento, receitas, limites, licitações, contratos, obras, filas da saúde ou zeladoria.</p>' +
@@ -2146,20 +2154,38 @@ function abrirIA(aba, pre) {
   }
 }
 function temDet(g) { return !!(g && ((g.dados || []).some(function (x) { return x.det; }) || g.det)); }
+function histHtml(q) {
+  var h = (IA.conv || []).slice(); if (h.length && h[h.length - 1].q === q) h.pop(); if (!h.length) return "";
+  return '<details class="hist"' + (h.length <= 2 ? " open" : "") + '><summary>Conversa até aqui · ' + h.length + (h.length === 1 ? " pergunta" : " perguntas") + '</summary><ol>' + h.map(function (x) { return "<li><b>" + esc(x.q) + "</b><span>" + esc(x.t.length > 320 ? x.t.slice(0, 317) + "…" : x.t) + "</span></li>"; }).join("") + "</ol></details>";
+}
+function seguirHtml() {
+  var micOk = !!IA.dict || (!!(window.SpeechRecognition || window.webkitSpeechRecognition) && window.top === window);
+  return '<div class="seguir"><h4>Continue a análise</h4><div class="ask"><textarea id="qIn" data-seguir="1" aria-label="Continue a conversa" placeholder="Ex.: Detalhe por mês. Mostre só a Saúde. Por que caiu? Compare com o ano passado."></textarea>' +
+    '<div style="display:flex;flex-direction:column;gap:8px">' + (micOk ? '<button class="btn mic" id="mic"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>Falar</button>' : "") + '<button class="btn pri" id="qGo">Enviar</button></div></div>' +
+    '<p class="note" id="iaNote">' + (IA.sample ? "A IA lembra as perguntas e respostas anteriores desta conversa." : "Nesta cópia sem IA, cada pergunta é respondida sozinha, sem lembrar as anteriores.") + "</p></div>";
+}
+function seguirBind() {
+  var go = document.getElementById("qGo"), inp = document.getElementById("qIn"); if (!go || !inp || !inp.getAttribute("data-seguir")) return;
+  go.onclick = function () { perguntar(); };
+  inp.onkeydown = function (ev) { if (ev.key === "Enter" && !ev.shiftKey) { ev.preventDefault(); perguntar(); } };
+  var m = document.getElementById("mic"); if (m) m.onclick = falar;
+}
 function telaResposta(q, corpo) {
   var b = document.getElementById("iaBody"); if (!b) return null;
   var tabs = document.querySelector(".ia-tabs"); if (tabs) tabs.style.display = "none";
-  b.innerHTML = '<div class="ans" id="iaOut"><div class="ans-q"><small>Sua pergunta</small><p>' + esc(q) + "</p></div>" + corpo + '<div class="ans-volta"><button class="btn pri" id="iaVolta">‹ Voltar às perguntas</button></div></div>';
+  b.innerHTML = '<div class="ans" id="iaOut">' + histHtml(q) + '<div class="ans-q"><small>' + (IA.conv && IA.conv.length && !(IA.conv.length === 1 && IA.conv[0].q === q) ? "Continuando a análise" : "Sua pergunta") + '</small><p>' + esc(q) + "</p></div>" + corpo + '<div class="ans-volta"><button class="btn pri" id="iaVolta">‹ Voltar às perguntas</button></div></div>';
   b.scrollTop = 0;
   document.getElementById("iaVolta").onclick = function () { IA.seq++; if (ctl) { try { ctl.abort(); } catch (x) {} } abrirIA(IA.aba); };
   return document.getElementById("iaOut");
 }
 function mostra(q, t, g, fonte, extra) {
   CH = []; IA.ultima = [q, t, g, fonte, extra];
-  var o = telaResposta(q, '<div class="resp"><div class="rt">' + esc(t) + "</div>" + (g ? '<div style="margin-top:12px">' + grafico(Object.assign({}, g, { hint: temDet(g) ? "Toque numa barra ou limite para ver o detalhamento." : false })) + "</div>" : "") + '<div class="rs">' + esc(fonte) + "</div>" + (IA.tts ? '<div class="ra"><button class="mini" id="ouvir">Ouvir resposta</button></div>' : "") + (extra || "") + "</div>");
+  IA.conv = IA.conv || []; var ult = IA.conv[IA.conv.length - 1]; if (!ult || ult.q !== q || ult.t !== t) { IA.conv.push({ q: q, t: t }); if (IA.conv.length > 12) IA.conv.shift(); }
+  var o = telaResposta(q, '<div class="resp"><div class="rt">' + esc(t) + "</div>" + (g ? '<div style="margin-top:12px">' + grafico(Object.assign({}, g, { hint: temDet(g) ? "Toque numa barra ou limite para ver o detalhamento." : false })) + "</div>" : "") + '<div class="rs">' + esc(fonte) + "</div>" + (IA.tts ? '<div class="ra"><button class="mini" id="ouvir">Ouvir resposta</button></div>' : "") + (extra || "") + "</div>" + seguirHtml());
   if (!o) return;
   o.querySelectorAll("[data-ch]").forEach(function (el) { var d = CH[+el.dataset.ch]; if (!d) return; el.onclick = function () { abrirDeIA(typeof d === "function" ? d() : d); }; el.onkeydown = function (ev) { if (ev.key === "Enter") el.onclick(); }; });
   var ou = document.getElementById("ouvir"); if (ou) ou.onclick = function () { IA.tts.speak(t.slice(0, 1900), { language: "pt-BR" }).catch(function () {}); };
+  seguirBind();
 }
 var IOS = /iPhone|iPad|iPod|CriOS|FxiOS|EdgiOS/.test(navigator.userAgent) || /iPhone|iPad|iPod/.test(navigator.platform || "") || (/Mac/.test(navigator.platform || "") && navigator.maxTouchPoints > 1);
 function semAcento(t) { return String(t).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, ""); }
@@ -2249,6 +2275,8 @@ function mpNota() { return '<p class="nota" id="mpNota"><b>Orientação:</b> cad
 var ctl = null;
 function perguntar(qx) {
   var inp = document.getElementById("qIn"), q = (typeof qx === "string" ? qx : (inp && inp.value) || "").trim(); if (!q) return;
+  var seg = typeof qx !== "string" && inp && inp.getAttribute("data-seguir") === "1"; if (!seg) IA.conv = [];
+  var hist = (IA.conv || []).slice(-6);
   var nt = document.getElementById("iaNote"); if (nt && /^(Entendi|Ouvindo)/.test(nt.textContent)) nt.textContent = "";
   if (!IA.sample) { responderLocal(q); return; }
   var meu = ++IA.seq;
@@ -2259,6 +2287,7 @@ function perguntar(qx) {
     "Responda SOMENTE com base nos dados JSON abaixo (demonstração fictícia do município de " + MUN.nome + ", posição " + POS_TXT + "). Valores em reais.\n" +
     "Regras: 1) Responda em português do Brasil, de forma dissertativa e simples: a primeira frase traz a resposta direta com o número que importa; depois explique em 1 a 3 parágrafos curtos o que o número significa, de onde vem e o que merece atenção (use R$ x,x mi; percentuais com 1 casa; separe os parágrafos com uma linha em branco). 2) Faça as contas com cuidado a partir dos dados (some, compare, calcule percentuais) e confira antes de responder. 3) Se a pergunta pedir comparação, ranking ou evolução, inclua um gráfico. 4) Se o dado não existir na base, diga claramente que essa informação não está na base de demonstração e sugira o que ela contém; nunca invente números. 5) Indique a fonte (qual tabela da base).\n" +
     'Responda apenas com um JSON: {"resposta": string, "grafico": null ou {"tipo": "barras" ou "colunas", "titulo": string, "rotulos": [strings], "valores": [números], "unidade": "reais" | "percentual" | "quantidade"}, "fonte": string, "fora_da_base": boolean}\n\n' +
+    (hist.length ? "Esta pergunta continua a conversa abaixo: ela pode se referir às respostas anteriores (\"isso\", \"detalhe\", \"só da Saúde\", \"e no ano passado?\"). Use esse contexto para refinar, detalhar ou filtrar a análise, sem repetir o que já foi dito.\nCONVERSA ANTERIOR:\n" + hist.map(function (x, i) { return (i + 1) + ") P: " + x.q + "\n   R: " + x.t.slice(0, 1200); }).join("\n") + "\n\n" : "") +
     "PERGUNTA: " + q + "\n\nDADOS:\n" + JSON.stringify(baseIA());
   IA.sample.json(prompt, { signal: ctl.signal, modelTier: "default", effort: "low" }).then(function (r) {
     if (meu !== IA.seq) return;
