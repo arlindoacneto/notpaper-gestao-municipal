@@ -165,6 +165,10 @@ tr.tot td { font-weight: 700; border-top: 2px solid var(--ink); border-bottom: 0
 .resp .rt { font-size: 16.5px; line-height: 1.5; white-space: pre-wrap; }
 .resp .rs { margin-top: 10px; font-size: 12.5px; color: var(--muted); }
 .resp .ra { margin-top: 12px; display: flex; gap: 8px; flex-wrap: wrap; }
+.resp .ra.ia-acts { border-top: 1px solid var(--line); padding-top: 12px; }
+.resp .ra .mini.pri { background: var(--accent); border-color: var(--accent); color: var(--accent-ink, #fff); }
+.resp .ra .ok-salva { align-self: center; font-size: 13px; font-weight: 600; color: var(--ok, #1a7f37); }
+.mp-it .tag-salva { display: block; font-size: 12px; font-weight: 500; color: var(--muted, #667); margin-top: 2px; }
 .note { margin: 10px 0 0; font-size: 13px; color: var(--muted); }
 .ia-stat:empty { display: none; }
 .ia-stat { margin: 10px 0 0; padding: 9px 12px; border-radius: 10px; font-size: 13.5px; line-height: 1.45; }
@@ -1975,7 +1979,8 @@ function abrirDespacho(ctx) {
     '<div class="dacts"><button type="submit" class="btn pri">Emitir despacho como ' + esc(nomeQuem(PERFIL)) + '</button><button type="button" class="btn" id="dCancel">Cancelar</button></div>' +
     '<p class="note">O despacho só é emitido quando você toca em “Emitir”. Ele fica registrado com o que você mudou em relação à sugestão.</p><p class="nota" style="margin-top:4px"><b>Próximo passo:</b> Por enquanto o despacho é apenas emitido e registrado aqui. Depois, ele deverá gerar um memorando no NotPaper NG, ou na ferramenta que o município tiver, onde corre o andamento: ciência, execução, resposta e conferência.</p></form>';
   layer.innerHTML = '<div class="scrim" id="scrim"></div><aside class="drawer" role="dialog" aria-modal="true" aria-label="Novo despacho"><header><div><div class="path">Despacho · ' + esc(ctx.origem) + '</div><h2>Novo despacho</h2></div><button class="x" id="dX" aria-label="Fechar">×</button></header><div class="body" id="dBody">' + h + "</div></aside>";
-  document.getElementById("scrim").onclick = fecharTudo; document.getElementById("dX").onclick = fecharTudo; document.getElementById("dCancel").onclick = fecharTudo;
+  var sair = ctx.volta || fecharTudo;
+  document.getElementById("scrim").onclick = fecharTudo; document.getElementById("dX").onclick = sair; document.getElementById("dCancel").onclick = sair;
   var f = layer.querySelector(".dform");
   var gerado = sug.texto;
   function sincroniza(refaz) {
@@ -2009,8 +2014,9 @@ function abrirDespacho(ctx) {
       '<dl class="kv" style="margin-top:14px"><dt>Tipo</dt><dd>' + esc(TIPOS_D[tp][0]) + "</dd><dt>De</dt><dd>" + esc(nomeQuem(PERFIL)) + "</dd><dt>Para</dt><dd>" + esc(reg.destNome) + "</dd><dt>Prazo final</dt><dd>" + fdata(deIso(pz)) + "</dd>" + (cm ? "<dt>Comentário pessoal</dt><dd>" + esc(cm) + "</dd>" : "") + "</dl>" +
       '<div class="resp" style="margin-top:14px"><div class="rt">' + esc(t) + "</div></div>" + embHtml(reg) +
       '<p class="nota"><b>Próximo passo:</b> Por enquanto o despacho é apenas emitido e registrado aqui. Depois, ele deverá gerar um memorando no NotPaper NG, ou na ferramenta que o município tiver, onde corre o andamento: ciência, execução, resposta e conferência.</p>' +
-      '<div class="ans-volta"><button class="btn pri" id="dVer">Ver despachos emitidos</button></div><div class="dacts" style="margin-top:8px"><button class="btn" id="dFim">Fechar</button></div>';
+      '<div class="ans-volta"><button class="btn pri" id="dVer">Ver despachos emitidos</button></div><div class="dacts" style="margin-top:8px">' + (ctx.volta ? '<button class="btn" id="dVoltaR">‹ Voltar à resposta</button>' : "") + '<button class="btn" id="dFim">Fechar</button></div>';
     document.getElementById("dVer").onclick = abrirDespachos; document.getElementById("dFim").onclick = fecharTudo;
+    var vr = document.getElementById("dVoltaR"); if (vr) vr.onclick = ctx.volta;
     toast("Despacho " + num + " emitido.");
   };
 }
@@ -2120,12 +2126,61 @@ function telaResposta(q, corpo) {
   document.getElementById("iaVolta").onclick = function () { IA.seq++; if (ctl) { try { ctl.abort(); } catch (x) {} } abrirIA(IA.aba); };
   return document.getElementById("iaOut");
 }
-function mostra(q, t, g, fonte, extra) {
-  CH = []; IA.ultima = [q, t, g, fonte, extra];
-  var o = telaResposta(q, '<div class="resp"><div class="rt">' + esc(t) + "</div>" + (g ? '<div style="margin-top:12px">' + grafico(Object.assign({}, g, { hint: temDet(g) ? "Toque numa barra ou limite para ver o detalhamento." : false })) + "</div>" : "") + '<div class="rs">' + esc(fonte) + "</div>" + (IA.tts ? '<div class="ra"><button class="mini" id="ouvir">Ouvir resposta</button></div>' : "") + (extra || "") + "</div>");
+function mostra(q, t, g, fonte, extra, op) {
+  CH = []; IA.ultima = [q, t, g, fonte, extra, op]; op = op || {};
+  var acts = extra ? "" : '<div class="ra ia-acts" id="iaActs">' + iaActsHtml(q, op) + "</div>";
+  var o = telaResposta(q, '<div class="resp"><div class="rt">' + esc(t) + "</div>" + (g ? '<div style="margin-top:12px">' + grafico(Object.assign({}, g, { hint: temDet(g) ? "Toque numa barra ou limite para ver o detalhamento." : false })) + "</div>" : "") + '<div class="rs">' + esc(fonte) + "</div>" + (IA.tts ? '<div class="ra"><button class="mini" id="ouvir">Ouvir resposta</button></div>' : "") + acts + (extra || "") + "</div>");
   if (!o) return;
+  if (!extra) iaActsLigar(q, t, fonte, op);
   o.querySelectorAll("[data-ch]").forEach(function (el) { var d = CH[+el.dataset.ch]; if (!d) return; el.onclick = function () { abrirDeIA(typeof d === "function" ? d() : d); }; el.onkeydown = function (ev) { if (ev.key === "Enter") el.onclick(); }; });
   var ou = document.getElementById("ouvir"); if (ou) ou.onclick = function () { IA.tts.speak(t.slice(0, 1900), { language: "pt-BR" }).catch(function () {}); };
+}
+/* ---------- ações abaixo de cada resposta do Assessor IA: Despachar e Salvar nas perguntas prontas ---------- */
+function mpAchar(q) { var k = semAcento(q).replace(/\s+/g, " ").trim(); for (var i = 0; i < MP.itens.length; i++) if (semAcento(MP.itens[i].q).replace(/\s+/g, " ").trim() === k) return i; return -1; }
+function mpSalvaDe(q) { if (MP.perfil !== PERFIL) mpCarregar(); var i = mpAchar(q); return i >= 0 && MP.itens[i].r ? MP.itens[i] : null; }
+function iaActsHtml(q, op) {
+  if (MP.perfil !== PERFIL) mpCarregar();
+  var i = mpAchar(q), salva = i >= 0;
+  return '<button class="mini pri" id="iaDesp">Despachar</button>' +
+    (salva ? '<span class="ok-salva">✓ Está nas perguntas prontas' + (MP.itens[i].r ? " com a resposta salva" : "") + '</span><button class="mini" id="iaRem">Remover das prontas</button>'
+      : '<button class="mini" id="iaSalvar">Salvar nas perguntas prontas</button>');
+}
+function iaActsLigar(q, t, fonte, op) {
+  var u = IA.ultima, aba = IA.aba;
+  function voltaResp() { abrirIA(aba); mostra.apply(null, u); }
+  function redesenha() { var a = document.getElementById("iaActs"); if (a) { a.innerHTML = iaActsHtml(q, op); iaActsLigar(q, t, fonte, op); } }
+  var d = document.getElementById("iaDesp");
+  if (d) d.onclick = function () { abrirDespacho(ctxDespIA(q, t, fonte, voltaResp)); };
+  var s = document.getElementById("iaSalvar");
+  if (s) s.onclick = function () {
+    var it = { id: "q" + Date.now().toString(36), q: q };
+    if (op.ia) { it.r = t; it.f = fonte; it.d = Date.now(); if (op.gr) it.g = op.gr; }
+    mpSalvar(MP.itens.concat([it])); redesenha();
+    toast(op.ia ? "Pergunta e resposta salvas nas perguntas prontas." : "Pergunta salva nas perguntas prontas.");
+  };
+  var r = document.getElementById("iaRem");
+  if (r) r.onclick = function () { var i = mpAchar(q); if (i < 0) return; var n = MP.itens.slice(); n.splice(i, 1); mpSalvar(n); redesenha(); toast("Pergunta removida das perguntas prontas."); };
+}
+function resumoDe(t, max) { var x = String(t || "").replace(/\s+/g, " ").trim(), m = x.match(/^.+?[.!?](\s|$)/), r = m ? m[0].trim() : x;
+  if (r.length < 120) { var m2 = x.match(/^(.+?[.!?]\s+.+?[.!?])(\s|$)/); if (m2) r = m2[1]; }
+  return r.length > max ? r.slice(0, max - 1).replace(/\s+\S*$/, "") + "…" : r; }
+function secSugerida(q, t) { // secretaria citada na pergunta; se não houver, a mais citada na resposta; senão o Gabinete
+  if (!ehPref()) return ""; var M = { saude: "saúde", educacao: "educação", obras: "obras", administracao: "administração", financas: "finanças", assistencia: "assistência", seguranca: "segurança", "meio ambiente": "meio ambiente", cultura: "cultura", procuradoria: "procuradoria", controladoria: "controladoria", "controle interno": "controle interno", iluminacao: "obras", zeladoria: "obras", "tapa-buraco": "obras", fila: "saúde", fundeb: "educação", iptu: "finanças", arrecadacao: "finanças", receita: "finanças", pessoal: "administração", licitac: "administração", contrato: "administração" };
+  function melhor(txt) { var x = semAcento(txt || ""), best = "", n = 0; Object.keys(M).forEach(function (k) { var c = x.split(k).length - 1; if (c > n) { n = c; best = M[k]; } }); return best; }
+  return melhor(q) || melhor(t) || "gabinete"; }
+function ctxDespIA(q, t, fonte, volta) {
+  var perg = String(q).trim().replace(/[?.!\s]+$/, ""), res = resumoDe(t, 320), sec = secSugerida(q, t);
+  return { providencia: "Verificar e dar retorno sobre: " + perg.charAt(0).toLowerCase() + perg.slice(1), resp: sec, prazo: "", contexto: "Pergunta feita ao Assessor IA: “" + perg + "?”. Resposta: " + res, lei: "", origem: "Assessor IA", fonte: String(fonte || "").replace(/^Fonte:\s*/, ""),
+    dados: [["Pergunta ao Assessor IA", perg + "?", ""], ["Resumo da resposta", res, ""]], volta: volta };
+}
+function gDeIA(gr) {
+  if (!gr || !Array.isArray(gr.rotulos) || !Array.isArray(gr.valores) || gr.rotulos.length !== gr.valores.length || !gr.valores.length) return null;
+  var f = gr.unidade === "reais" ? mi : gr.unidade === "percentual" ? function (v) { return pc(v); } : nf, vals = gr.valores.map(Number);
+  return gr.tipo === "colunas" ? { tipo: "colunas", f: f, rotulos: gr.rotulos.map(String), series: [{ nome: gr.titulo || "Valor", cor: "var(--accent)", valores: vals }] } : { tipo: "barras", f: f, lw: 190, dados: gr.rotulos.map(function (x, i) { return { rotulo: String(x), valor: vals[i] }; }) };
+}
+function mostraSalva(it, aviso) {
+  var dt = it.d ? new Date(it.d).toLocaleDateString("pt-BR") : "";
+  mostra(it.q, it.r, gDeIA(it.g), (aviso ? aviso + " " : "") + "Resposta salva" + (dt ? " em " + dt : "") + " nas perguntas prontas" + (it.f ? " · " + it.f : ""), null, { salva: true });
 }
 var IOS = /iPhone|iPad|iPod|CriOS|FxiOS|EdgiOS/.test(navigator.userAgent) || /iPhone|iPad|iPod/.test(navigator.platform || "") || (/Mac/.test(navigator.platform || "") && navigator.maxTouchPoints > 1);
 function semAcento(t) { return String(t).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, ""); }
@@ -2161,7 +2216,9 @@ var PADROES = {
 var MP = { db: null, unsub: null, itens: [], perfil: null, local: false, editando: null, apagar: null, fila: Promise.resolve() };
 function mpChave() { return "np-perguntas-" + PERFIL; }
 function mpPadrao() { return (PADROES[PERFIL] || []).map(function (q, i) { return { id: "p" + i, q: q }; }); }
-function mpLimpa(arr) { return (Array.isArray(arr) ? arr : []).filter(function (x) { return x && typeof x.q === "string" && x.q.trim(); }).slice(0, 30).map(function (x, i) { return { id: String(x.id || "q" + i), q: x.q.trim().slice(0, 200) }; }); }
+function mpLimpa(arr) { return (Array.isArray(arr) ? arr : []).filter(function (x) { return x && typeof x.q === "string" && x.q.trim(); }).slice(0, 30).map(function (x, i) { var o = { id: String(x.id || "q" + i), q: x.q.trim().slice(0, 200) };
+  if (typeof x.r === "string" && x.r.trim()) { o.r = x.r.slice(0, 6000); o.f = String(x.f || "").slice(0, 300); o.d = +x.d || 0; if (x.g && Array.isArray(x.g.rotulos) && Array.isArray(x.g.valores)) o.g = { tipo: x.g.tipo === "colunas" ? "colunas" : "barras", titulo: String(x.g.titulo || "").slice(0, 120), rotulos: x.g.rotulos.slice(0, 40).map(String), valores: x.g.valores.slice(0, 40).map(Number), unidade: String(x.g.unidade || "") }; }
+  return o; }); }
 function mpCarregar() {
   if (MP.unsub) { try { MP.unsub(); } catch (x) {} MP.unsub = null; }
   MP.perfil = PERFIL; MP.editando = null; MP.apagar = null;
@@ -2173,14 +2230,14 @@ function mpSalvar(itens) {
   MP.itens = mpLimpa(itens); MP.editando = null; MP.apagar = null;
   try { localStorage.setItem(mpChave(), JSON.stringify(MP.itens)); } catch (x) {}
   mpRedesenha();
-  if (MP.db && !MP.local) { var doc = MP.db.doc("perguntas/" + PERFIL), dados = { itens: MP.itens.map(function (x) { return { id: x.id, q: x.q }; }), atualizado: Date.now() };
+  if (MP.db && !MP.local) { var doc = MP.db.doc("perguntas/" + PERFIL), dados = { itens: MP.itens.map(function (x) { var o = { id: x.id, q: x.q }; if (x.r) { o.r = x.r; o.f = x.f || ""; o.d = x.d || 0; if (x.g) o.g = x.g; } return o; }), atualizado: Date.now() };
     MP.fila = MP.fila.then(function () { return doc.set(dados); }).catch(function () { MP.local = true; toast("Sem permissão para salvar para todos: a lista ficou salva só neste aparelho."); mpRedesenha(); }); }
 }
 function acharPlanejada(q) { var c = candidatas(); for (var i = 0; i < c.length; i++) if (c[i].p.q === q) return c[i].p; return null; }
 function mpPerguntar(q) {
   var pl = acharPlanejada(q);
   if (pl) { var r = pl.a(); mostra(q, r.t || "Nada a apontar nesta base.", r.g, "Pergunta padrão · calculada da base de demonstração"); return; }
-  if (IA.sample) perguntar(q); else responderLocal(q);
+  if (IA.sample) perguntar(q); else { var sv = mpSalvaDe(q); if (sv) mostraSalva(sv, "IA indisponível agora."); else responderLocal(q); }
 }
 function mpTitulo() { return ehPref() ? "do prefeito(a)" : "da " + nomeSec(PERFIL); }
 function mpHtml() {
@@ -2188,7 +2245,7 @@ function mpHtml() {
   if (!MP.itens.length && MP.editando !== "novo") h += '<p class="note">Nenhuma pergunta padrão. Toque em “+ Nova pergunta padrão”.</p>';
   MP.itens.forEach(function (x, i) {
     if (MP.editando === i) h += '<div class="mp-form"><input id="mpIn" maxlength="200" value="' + esc(x.q) + '" aria-label="Editar pergunta"><button class="btn pri" data-mpok="1">Salvar</button><button class="btn" data-mpcan="1">Cancelar</button></div>';
-    else h += '<div class="mp-it"><button data-mpq="' + i + '">' + esc(x.q) + '</button><button class="mini" data-mped="' + i + '" aria-label="Editar pergunta" title="Editar">✎</button><button class="mini' + (MP.apagar === i ? " del-ok" : "") + '" data-mpdel="' + i + '" aria-label="Excluir pergunta" title="Excluir">' + (MP.apagar === i ? "Excluir?" : "🗑") + "</button></div>";
+    else h += '<div class="mp-it"><button data-mpq="' + i + '">' + esc(x.q) + (x.r ? '<small class="tag-salva">💾 resposta salva' + (x.d ? " em " + new Date(x.d).toLocaleDateString("pt-BR") : "") + " · usada se a IA cair</small>" : "") + '</button><button class="mini" data-mped="' + i + '" aria-label="Editar pergunta" title="Editar">✎</button><button class="mini' + (MP.apagar === i ? " del-ok" : "") + '" data-mpdel="' + i + '" aria-label="Excluir pergunta" title="Excluir">' + (MP.apagar === i ? "Excluir?" : "🗑") + "</button></div>";
   });
   if (MP.editando === "novo") h += '<div class="mp-form"><input id="mpIn" maxlength="200" placeholder="Ex.: Quanto falta pagar das obras da secretaria?" aria-label="Nova pergunta"><button class="btn pri" data-mpok="1">Incluir</button><button class="btn" data-mpcan="1">Cancelar</button></div>';
   h += '</div><div class="mp-acts"><button class="btn" data-mpadd="1">+ Nova pergunta padrão</button><button class="mini" data-mpres="1">Restaurar sugeridas</button></div>';
@@ -2204,19 +2261,19 @@ function mpBind() {
   box.querySelectorAll("[data-mpcan]").forEach(function (b) { b.onclick = function () { MP.editando = null; mpRedesenha(); }; });
   var ok = box.querySelector("[data-mpok]"), inp = document.getElementById("mpIn");
   function confirma() { var q = (inp.value || "").trim(); if (!q) { inp.focus(); return; } var n = MP.itens.slice();
-    if (MP.editando === "novo") n.push({ id: "q" + Date.now().toString(36), q: q }); else n[MP.editando] = { id: n[MP.editando].id, q: q };
+    if (MP.editando === "novo") n.push({ id: "q" + Date.now().toString(36), q: q }); else n[MP.editando] = n[MP.editando].q === q ? n[MP.editando] : { id: n[MP.editando].id, q: q };
     var novo = MP.editando === "novo"; mpSalvar(n); toast(novo ? "Pergunta incluída como padrão." : "Pergunta atualizada."); }
   if (ok) ok.onclick = confirma;
   if (inp) inp.onkeydown = function (ev) { if (ev.key === "Enter") { ev.preventDefault(); confirma(); } else if (ev.key === "Escape") { ev.stopPropagation(); MP.editando = null; mpRedesenha(); } };
 }
 function mpRedesenha() { var box = document.getElementById("mpBox"); if (box) { box.innerHTML = mpHtml(); mpBind(); } var nt = document.getElementById("mpNota"); if (nt) nt.outerHTML = mpNota(); }
-function mpNota() { return '<p class="nota" id="mpNota"><b>Orientação:</b> cada perfil (prefeito e cada secretaria) tem a sua lista de <b>perguntas padrão</b>, que aparece primeiro sempre que o Assessor IA é aberto. Toque em <b>+ Nova pergunta padrão</b> para incluir as perguntas que você mais usa, em <b>✎</b> para editar e em <b>🗑</b> para excluir (toque de novo para confirmar). O <b>+</b> ao lado de uma pergunta planejada também a torna padrão. ' +
+function mpNota() { return '<p class="nota" id="mpNota"><b>Orientação:</b> cada perfil (prefeito e cada secretaria) tem a sua lista de <b>perguntas padrão</b>, que aparece primeiro sempre que o Assessor IA é aberto. Toque em <b>+ Nova pergunta padrão</b> para incluir as perguntas que você mais usa, em <b>✎</b> para editar e em <b>🗑</b> para excluir (toque de novo para confirmar). O <b>+</b> ao lado de uma pergunta planejada também a torna padrão. Depois de uma pergunta livre, <b>Salvar nas perguntas prontas</b> guarda a pergunta com a resposta da IA (💾), que é mostrada se a IA ficar indisponível. Abaixo de cada resposta, <b>Despachar</b> abre o despacho já preenchido. ' +
   (MP.db && !MP.local ? "A lista fica salva no Gestor para todos que usam este perfil." : "Nesta versão a lista fica salva somente neste aparelho.") + " Uma secretaria não vê as perguntas de outra.</p>"; }
 var ctl = null;
 function perguntar(qx) {
   var inp = document.getElementById("qIn"), q = (typeof qx === "string" ? qx : (inp && inp.value) || "").trim(); if (!q) return;
   var nt = document.getElementById("iaNote"); if (nt && /^(Entendi|Ouvindo)/.test(nt.textContent)) nt.textContent = "";
-  if (!IA.sample) { responderLocal(q); return; }
+  if (!IA.sample) { var sv0 = mpSalvaDe(q); if (sv0) mostraSalva(sv0, "IA indisponível agora."); else responderLocal(q); return; }
   var meu = ++IA.seq;
   telaResposta(q, '<div class="resp"><div class="rt">Pensando… lendo a base de ' + MUN.nome + ' para responder.</div><div class="ra"><button class="mini" id="parar">Parar</button></div></div>');
   ctl = new AbortController(); document.getElementById("parar").onclick = function () { ctl.abort(); };
@@ -2228,15 +2285,13 @@ function perguntar(qx) {
     "PERGUNTA: " + q + "\n\nDADOS:\n" + JSON.stringify(baseIA());
   IA.sample.json(prompt, { signal: ctl.signal, modelTier: "default", effort: "low" }).then(function (r) {
     if (meu !== IA.seq) return;
-    var g = null, f = r && r.grafico && r.grafico.unidade === "reais" ? mi : r && r.grafico && r.grafico.unidade === "percentual" ? function (v) { return pc(v); } : nf;
-    if (r && r.grafico && Array.isArray(r.grafico.rotulos) && Array.isArray(r.grafico.valores) && r.grafico.rotulos.length === r.grafico.valores.length && r.grafico.valores.length) {
-      var vals = r.grafico.valores.map(Number);
-      g = r.grafico.tipo === "colunas" ? { tipo: "colunas", f: f, rotulos: r.grafico.rotulos.map(String), series: [{ nome: r.grafico.titulo || "Valor", cor: "var(--accent)", valores: vals }] } : { tipo: "barras", f: f, lw: 190, dados: r.grafico.rotulos.map(function (x, i) { return { rotulo: String(x), valor: vals[i] }; }) };
-    }
-    mostra(q, String((r && r.resposta) || "Sem resposta."), g, (r && r.fora_da_base ? "Fora da base de demonstração · " : "Resposta gerada pela IA · ") + "Fonte: " + String((r && r.fonte) || "base de demonstração"));
+    var gr = r && r.grafico, g = gDeIA(gr), gRaw = g ? { tipo: gr.tipo, titulo: String(gr.titulo || ""), rotulos: gr.rotulos.map(String), valores: gr.valores.map(Number), unidade: gr.unidade } : null;
+    mostra(q, String((r && r.resposta) || "Sem resposta."), g, (r && r.fora_da_base ? "Fora da base de demonstração · " : "Resposta gerada pela IA · ") + "Fonte: " + String((r && r.fonte) || "base de demonstração"), null, { ia: !!(r && r.resposta), gr: gRaw });
   }).catch(function (e) {
     if (meu !== IA.seq) return;
     var msg = { cancelled: "Pergunta cancelada.", not_granted: "O uso da IA não foi autorizado nesta página. Use as perguntas prontas.", rate_limited: "Muitas perguntas seguidas. Aguarde um minuto e tente de novo.", invalid_json: "A IA respondeu fora do formato. Tente reformular a pergunta.", session_expired: "Sua sessão do claude.ai expirou. Entre de novo.", sampling_disabled: "A IA não está disponível para esta conta." }[e && e.code] || "Não foi possível responder agora. Tente de novo.";
+    var sv = e && e.code === "cancelled" ? null : mpSalvaDe(q);
+    if (sv) { mostraSalva(sv, msg); return; }
     telaResposta(q, '<div class="resp"><div class="rt">' + esc(msg) + "</div></div>");
   });
 }
