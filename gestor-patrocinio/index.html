@@ -1,5 +1,5 @@
 <!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex, nofollow"></head><body style="margin:0"><title>NotPaper Gestor 4.1 · Patrocínio</title>
-<meta name="claude:search" content="Painel de gestão municipal NotPaper Gestor, versão de demonstração para a Prefeitura de Patrocínio-MG. Mostra secretarias, mapa real da cidade com escolas, UBS, CRAS e outras unidades, obras, licitações, contratos, filas da saúde e pedidos de zeladoria, com um assessor de IA para perguntas livres. Dados de estrutura e locais são públicos; valores e processos são simulados.">
+<meta name="claude:search" content="Painel de gestão municipal NotPaper Gestor, versão de demonstração para a Prefeitura de Patrocínio-MG. Mostra secretarias, mapa real da cidade com escolas, UBS, CRAS e outras unidades, obras, licitações, contratos, filas da saúde e pedidos de zeladoria, com um assessor de IA para perguntas livres. Estrutura, locais, orçamento e receitas são dados públicos oficiais; processos e chamados são simulados.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="robots" content="noindex, nofollow">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -255,9 +255,18 @@ body.falando #prontasB { padding: 0 12px; } body.falando #prontasB .lbl-txt { di
 .rec-bar .mini.on { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
 .rec-met { margin-bottom: 12px; }
 .voltar-b { padding: 0 14px 0 10px; }
+.sim { color: #9aa1aa; font-size: .72em; font-weight: 500; letter-spacing: .02em; margin-left: .45em; white-space: nowrap; font-style: normal; vertical-align: .08em; }
+.sim::before { content: "· "; }
+svg .sim-t { fill: #9aa1aa; font-size: 11px; font-weight: 500; }
+h1 .sim { font-size: .38em; }
 .voltar-b:disabled { opacity: .4; cursor: default; border-color: var(--line); }
+.voltar-b[hidden] { display: none !important; }
+.top { flex-wrap: wrap; row-gap: 8px; }
+.top .perfil select { max-width: 230px; }
+@media (max-width: 1440px) { .top .pill { font-size: 11px; padding: 4px 8px; } .top { gap: 8px; } }
+.mp-salva { display: inline-block; margin-left: 6px; padding: 1px 7px; border-radius: 999px; font-size: 11px; font-weight: 600; color: var(--ok, #2f7d4f); border: 1px solid currentColor; vertical-align: 1px; }
 #voltarF { display: none; position: fixed; top: var(--vy, 12px); left: var(--vx, 16px); z-index: 30; box-shadow: var(--shadow); }
-body.painel #voltarF { display: inline-flex; } body.painel #voltarB { visibility: hidden; }
+body.painel.voltar-nivel #voltarF { display: inline-flex; } body.painel #voltarB { visibility: hidden; }
 @media (max-width: 860px) { #voltarF .lbl-txt { display: none; } #voltarF { padding: 0 12px; } }
 @media (max-width: 760px) { body.painel .drawer header { padding-left: 76px; } }
 .grid2.mapa-acoes { grid-template-columns: minmax(0, 1fr); }
@@ -433,7 +442,7 @@ svg.mapa .hit:hover .m-eq, svg.mapa .hit:hover .m-ob, svg.mapa .hit:hover .m-lc 
       <div class="crumb" id="crumb"></div>
       <div class="sp"></div>
       <button class="btn ia-pt wait" id="iaPt" type="button" aria-live="polite" title="Verificando a IA…"><i aria-hidden="true"></i><span class="lbl-txt" id="iaPtTxt">Verificando IA</span></button>
-      <span class="pill" title="Estrutura de secretarias, prefeito, equipamentos, endereços, bairros e mapa: dados reais e públicos de Patrocínio-MG. Valores financeiros, chamados, processos, filas e indicadores: simulados para demonstração.">Patrocínio · real + simulado</span>
+      <span class="pill" title="Estrutura de secretarias, prefeito, equipamentos, endereços, bairros e mapa: dados reais e públicos de Patrocínio-MG. Orçamento, receitas, pessoal e dívida: SICONFI (RREO e RGF 2026). Licitações, contratos, obras, chamados e indicadores: simulados, com selo cinza.">Patrocínio · real + simulado</span>
       <label class="perfil"><span class="lbl-txt">Ver como</span><select id="perfilSel" aria-label="Ver como (perfil)"></select></label>
       <button class="btn" id="prontasB"><svg viewBox="0 0 24 24"><path d="M9 5h11M9 12h11M9 19h11M4 5h.01M4 12h.01M4 19h.01"/></svg><span class="lbl-txt">Perguntas prontas</span></button>
       <button class="btn pri" id="iaB"><svg viewBox="0 0 24 24"><path d="M12 3a7 7 0 0 1 7 7c0 3-2 5-4 6v3H9v-3c-2-1-4-3-4-6a7 7 0 0 1 7-7z"/><path d="M9 21h6"/></svg><span class="lbl-txt">Pergunte à IA</span></button>
@@ -453,7 +462,7 @@ var LOGO = { dark: "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My
 var POS = new Date(2026, 9, 31);
 var POS_TXT = "31/10/2026";
 var MUN = { nome: "Patrocínio", uf: "MG", hab: 89826, habFonte: "IBGE, Censo 2022", prefeito: "Gustavo Tambelini Brasileiro", prefeitoCurto: "Gustavo", versao: "4.1 Patrocínio" };
-var FONTES_REAIS = "Prefeito: Lei Complementar 281/2026 (assinatura). Secretarias e endereços das unidades: site oficial da Prefeitura (Contato · Unidades Municipais). População: IBGE, Censo 2022. Ruas, quadras e córregos: OpenStreetMap (via Overture Maps, nov/2026). Posição das unidades: base de endereços do IBGE (CNEFE, via Overture/OpenAddresses). Limites de bairro: aproximados, não oficiais. Filas de ressonância, densitometria e tomografia: totais levantados em set/2026 (distribuição por tempo simulada).";
+var FONTES_REAIS = "Prefeito: Lei Complementar 281/2026 (assinatura). Secretarias e endereços das unidades: site oficial da Prefeitura (Contato · Unidades Municipais). População: IBGE, Censo 2022. Ruas, quadras e córregos: OpenStreetMap (via Overture Maps, nov/2026). Posição das unidades: base de endereços do IBGE (CNEFE, via Overture/OpenAddresses). Limites de bairro: aproximados, não oficiais. Filas de ressonância, densitometria e tomografia: totais levantados em set/2026 (distribuição por tempo simulada). Orçamento, receitas, RCL, pessoal e dívida: SICONFI/Tesouro Nacional, RREO do 5º bimestre/2026 e RGF do 2º quadrimestre/2026 (Prefeitura de Patrocínio, IBGE 3148103). Publicações de licitação: PNCP (consulta em 09/12/2026).";
 var MES = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
 var NMES = 10; // janeiro a outubro
 
@@ -466,76 +475,74 @@ function dias(a, b) { return Math.round((b - a) / 864e5); }
 function fdata(d) { return d ? String(d.getDate()).padStart(2, "0") + "/" + String(d.getMonth() + 1).padStart(2, "0") + "/" + d.getFullYear() : "—"; }
 
 /* ---- despesa por secretaria (Lei 4.320: dotação ≥ empenhado ≥ liquidado ≥ pago) ---- */
-var SEC = [
-  ["SAU", "Saúde", "Saúde", 132.0, 9.6, 2.1, .86, .79, .95],
-  ["EDU", "Educação", "Educação", 146.0, 6.2, 3.4, .84, .77, .97],
-  ["OBR", "Obras", "Urbanismo", 44.0, 8.5, 3.6, .71, .52, .88],
-  ["URB", "Urbanismo", "Urbanismo", 8.0, 1.0, .4, .74, .60, .92],
-  ["ADM", "Administração e Desenvolvimento Econômico", "Administração", 24.0, 1.2, .8, .83, .76, .96],
-  ["PLA", "Recursos Humanos e Planejamento", "Administração", 8.0, .4, .3, .82, .77, .97],
-  ["CPL", "Compras e Licitações", "Administração", 4.0, .2, .1, .84, .79, .97],
-  ["COM", "Comunicação e Imprensa", "Comunicações", 4.0, .2, .2, .70, .62, .95],
-  ["ASS", "Assistência Social", "Assistência social", 26.0, 1.8, .6, .80, .72, .95],
-  ["FIN", "Finanças", "Administração", 21.0, .9, .4, .82, .78, .98],
-  ["SEG", "Mobilidade Urbana e Defesa Social (SEMDES)", "Segurança pública", 16.0, .7, .3, .83, .78, .97],
-  ["MAM", "Meio Ambiente", "Gestão ambiental", 14.0, .8, .9, .70, .58, .94],
-  ["AGR", "Agricultura e Pecuária", "Agricultura", 10.0, 2.0, .8, .76, .63, .93],
-  ["ESP", "Esportes e Lazer", "Desporto e lazer", 6.0, .4, .2, .72, .60, .94],
-  ["CUL", "Cultura e Turismo", "Cultura", 10.5, 1.2, .5, .68, .55, .93],
-  ["GAB", "Gabinete do Prefeito", "Administração", 9.5, .3, .2, .81, .77, .97],
-  ["ENC", "Encargos gerais e reserva de contingência", "Encargos especiais", 36.0, 0, 6.0, .62, .60, .99]
-].map(function (s) {
-  var ini = rK(s[3] * M), sup = rK(s[4] * M), anu = rK(s[5] * M), atu = ini + sup - anu;
-  var emp = rK(atu * s[6]), liq = rK(emp * s[7]), pag = rK(liq * s[8]);
-  return { id: s[0], nome: s[1], funcao: s[2], ini: ini, sup: sup, anu: anu, atu: atu, emp: emp, liq: liq, pag: pag, aLiq: emp - liq, aPag: liq - pag };
+/* Despesa 2026 por secretaria: valores reais do RREO 5º bimestre/2026 (Anexo 2, por função), SICONFI/Tesouro Nacional.
+   Onde uma função é dividida entre secretarias, a divisão é estimada (campo est). O pago é simulado (o RREO não traz pago por função). */
+var SEC = [["SAU","Saúde","Saúde",233323000,237203700,196833866,171681197,0.95,""],
+  ["EDU","Educação","Educação",165156000,203737320,163913321,135811195,0.97,""],
+  ["OBR","Obras","Urbanismo, habitação, iluminação e estradas",84641500,50028336,31093820,25837328,0.88,"85% da função Urbanismo (divisão estimada) + Energia (iluminação pública) + Transporte"],
+  ["URB","Urbanismo","Urbanismo, habitação, iluminação e estradas",8049500,6708674,4562905,3967020,0.92,"15% da função Urbanismo (divisão estimada) + Habitação"],
+  ["ADM","Administração e Desenvolvimento Econômico","Administração",20244300,39414752,32281786,25538626,0.96,"30% da função Administração (divisão entre secretarias estimada)"],
+  ["FIN","Finanças","Administração",13496200,26276501,21521191,17025750,0.96,"20% da função Administração (divisão entre secretarias estimada)"],
+  ["PLA","Recursos Humanos e Planejamento","Administração",10122150,19707376,16140893,12769313,0.96,"15% da função Administração (divisão entre secretarias estimada)"],
+  ["GAB","Gabinete do Prefeito","Administração",10122150,19707376,16140893,12769313,0.96,"15% da função Administração (divisão entre secretarias estimada)"],
+  ["COM","Comunicação e Imprensa","Administração",8097720,15765901,12912714,10215450,0.96,"12% da função Administração (divisão entre secretarias estimada)"],
+  ["CPL","Compras e Licitações","Administração",5398480,10510600,8608476,6810300,0.96,"8% da função Administração (divisão entre secretarias estimada)"],
+  ["ASS","Assistência Social","Assistência social e cidadania",27492000,24453800,15394138,12493043,0.95,"Assistência Social + Direitos da Cidadania"],
+  ["SEG","Mobilidade Urbana e Defesa Social (SEMDES)","Segurança pública",7684000,11570212,9673319,8343844,0.97,""],
+  ["MAM","Meio Ambiente","Gestão ambiental",785000,656000,118444,86521,0.94,""],
+  ["AGR","Agricultura e Pecuária","Agricultura",7399000,4302200,3278007,2554277,0.93,""],
+  ["ESP","Esportes e Lazer","Desporto e lazer",5665000,5780045,4830423,4349497,0.94,""],
+  ["CUL","Cultura e Turismo","Cultura",8051000,10792900,10032038,7732627,0.93,""],
+  ["SAN","Saneamento (água, esgoto e resíduos)","Saneamento",62710000,61493976,25361003,21141092,0.95,""],
+  ["PRV","Previdência dos servidores (regime próprio)","Previdência social",57995000,96170000,37537767,36116930,0.99,""],
+  ["LEG","Câmara Municipal (repasse ao Legislativo)","Legislativa",23026199,23026199,10715980,9581183,1.0,""],
+  ["ENC","Encargos gerais, precatórios e reserva de contingência","Encargos, Judiciário e reserva",80941801,80547378,47056519,44021477,0.99,"Encargos Especiais + Judiciária (precatórios) + Reserva de Contingência + despesas intraorçamentárias"]].map(function (s) {
+  var ini = s[3], atu = s[4], sup = Math.max(0, atu - ini), anu = Math.max(0, ini - atu), emp = s[5], liq = s[6], pag = Math.round(liq * s[7]);
+  return { id: s[0], nome: s[1], funcao: s[2], ini: ini, sup: sup, anu: anu, atu: atu, emp: emp, liq: liq, pag: pag, aLiq: emp - liq, aPag: liq - pag, est: s[8] };
 });
 var SECN = {}; SEC.forEach(function (s) { SECN[s.id] = s; });
 function soma(arr, k) { return arr.reduce(function (a, x) { return a + (typeof k === "function" ? k(x) : x[k]); }, 0); }
 var DESP = { ini: soma(SEC, "ini"), sup: soma(SEC, "sup"), anu: soma(SEC, "anu"), atu: soma(SEC, "atu"), emp: soma(SEC, "emp"), liq: soma(SEC, "liq"), pag: soma(SEC, "pag") };
 DESP.aPag = DESP.liq - DESP.pag; DESP.aLiq = DESP.emp - DESP.liq;
-var LIMITE_SUPLEMENTACAO = rK(DESP.ini * 0.20); // autorizado na LOA (20%)
+var LIMITE_SUPLEMENTACAO = rK(DESP.ini * 0.20); // percentual de autorização da LOA: simulado (20%), conferir na lei
 /* liquidado por mês: distribuição crescente (soma = liquidado) */
 var PESO_MES = [.07, .085, .095, .095, .1, .1, .105, .11, .115, .125];
 SEC.forEach(function (s) { var acc = 0; s.liqMes = PESO_MES.map(function (p, i) { var v = i < 9 ? rK(s.liq * p) : s.liq - acc; acc += v; return v; }); });
 
 /* ---- receitas (previsto anual = LOA; arrecadado jan–out por mês) ---- */
-var UNI = [1,1,1,1,1,1,1,1,1,1,1,1].map(function (x) { return x / 12; });
-var REC = [
-  ["IPTU", "IPTU", "imposto", 38.0, [.05,.30,.22,.08,.07,.06,.05,.05,.04,.04,.02,.02], .91],
-  ["ISS", "ISS", "imposto", 46.0, UNI, 1.04],
-  ["ITBI", "ITBI", "imposto", 9.5, UNI, 1.12],
-  ["TAX", "Taxas municipais", "taxa", 7.2, UNI, .95],
-  ["IRRF", "IR retido na fonte", "imposto", 11.0, UNI, 1.02],
-  ["FPM", "FPM (Fundo de Participação dos Municípios)", "transf", 96.0, UNI, .99],
-  ["ICMS", "Cota-parte do ICMS", "transf", 84.0, UNI, 1.01],
-  ["IPVA", "Cota-parte do IPVA", "transf", 21.0, [.26,.18,.17,.06,.05,.05,.05,.05,.05,.04,.02,.02], .97],
-  ["ITR", "Cota-parte do ITR", "transf", 0.4, UNI, 1.0],
-  ["FUNDEB", "FUNDEB (recebido)", "fundeb", 78.0, UNI, 1.0],
-  ["SUS", "Transferências do SUS", "vinc", 52.0, UNI, .98],
-  ["OUT", "Outras receitas e transferências", "outras", 75.9, UNI, .95]
-].map(function (r) {
-  var prev = rK(r[3] * M), arrMes = [], prevMes = [];
-  for (var i = 0; i < NMES; i++) { prevMes.push(rK(prev * r[4][i])); arrMes.push(rK(prev * r[4][i] * r[5])); }
-  return { id: r[0], nome: r[1], tipo: r[2], prev: prev, prevMes: prevMes, arrMes: arrMes, prevAte: soma(prevMes, function (x) { return x; }), arr: soma(arrMes, function (x) { return x; }) };
+/* Receitas 2026: previsão atualizada e arrecadado até outubro do RREO 5º bimestre/2026 (Anexo 1); IPTU, ISS, ITBI e IRRF mês a mês do Anexo 3 (SICONFI). */
+var REC = [["IPTU","IPTU","imposto",24903951,[187863,152939,1094554,9780982,1665861,1466152,1562217,1440560,1331061,313383],[238060,193804,1387022,12394483,2110983,1857912,1979645,1825480,1686724,397120],"arrecadado: RREO Anexo 3 (real, mês a mês); previsão por imposto estimada a partir da previsão de impostos da LOA"],
+  ["ISS","ISS","imposto",46100609,[2653585,2654142,2761456,2925390,2869306,2938921,3337342,2998554,3204472,3006242],[3362629,3363335,3499323,3707061,3635991,3724207,4229088,3799774,4060714,3809516],"arrecadado: RREO Anexo 3 (real, mês a mês); previsão por imposto estimada a partir da previsão de impostos da LOA"],
+  ["ITBI","ITBI","imposto",20328805,[1161719,1417737,1075089,1051299,1371076,1410010,1010491,1215575,1438847,1871667],[1472133,1796559,1362355,1332208,1737430,1786768,1280496,1540379,1823310,2371781],"arrecadado: RREO Anexo 3 (real, mês a mês); previsão por imposto estimada a partir da previsão de impostos da LOA"],
+  ["IRRF","IR retido na fonte","imposto",20677635,[1249525,389582,2283382,1400025,1364627,1139641,1300065,1408624,1293982,1127694],[1583401,493679,2893507,1774115,1729258,1444156,1647445,1785012,1639737,1429018],"arrecadado: RREO Anexo 3 (real, mês a mês); previsão por imposto estimada a partir da previsão de impostos da LOA"],
+  ["TAX","Taxas e contribuição de melhoria","taxa",7308000,[483881,483881,483881,483881,483881,483881,483881,483881,483881,483885],[609000,609000,609000,609000,609000,609000,609000,609000,609000,609000],"total real (RREO Anexo 1); divisão por mês estimada"],
+  ["TRF","Transferências correntes (União, Estado, FUNDEB e SUS)","transf",562930200,[36532872,45345767,39085438,37096422,46201530,43765477,32732501,33996850,41973855,34336346],[43505530,54000452,46545278,44176639,55019546,52118548,38979821,40485483,49984977,40889777],"total real (RREO Anexo 1, já líquido da dedução do FUNDEB); divisão por mês pelo Anexo 3"],
+  ["OUT","Outras receitas correntes (contribuições, patrimoniais, serviços)","outras",143188800,[10760426,11733529,11046662,12996712,12510214,18008516,13488661,13511566,13886175,8885184],[9911577,10807916,10175232,11971450,11523331,16587892,12424591,12445690,12790747,8184266],"total real (RREO Anexo 1); divisão por mês pelo Anexo 3"],
+  ["CAP","Receitas de capital","capital",14962000,[972640,972640,972640,972640,972640,972640,972640,972640,972640,972635],[1246833,1246833,1246833,1246833,1246833,1246833,1246833,1246833,1246833,1246833],"total real (RREO Anexo 1); divisão por mês estimada"]].map(function (r) {
+  return { id: r[0], nome: r[1], tipo: r[2], prev: r[3], prevMes: r[5], arrMes: r[4], prevAte: soma(r[5], function (x) { return x; }), arr: soma(r[4], function (x) { return x; }), fonte: r[6] };
 });
 var RECN = {}; REC.forEach(function (r) { RECN[r.id] = r; });
 var RECT = { prev: soma(REC, "prev"), prevAte: soma(REC, "prevAte"), arr: soma(REC, "arr") };
 /* base de impostos e transferências constitucionais (saúde e educação), jan–out */
-var BASE_IT_IDS = ["IPTU", "ISS", "ITBI", "IRRF", "FPM", "ICMS", "IPVA", "ITR"];
-var BASE_IT = soma(BASE_IT_IDS.map(function (k) { return RECN[k]; }), "arr");
-var SAUDE_ASPS = rK(BASE_IT * 0.214), EDU_MDE = rK(BASE_IT * 0.263);
-var FUNDEB_REM = rK(RECN.FUNDEB.arr * 0.746);
+var BASE_IT_IDS = ["IPTU", "ISS", "ITBI", "IRRF"];
+/* Os anexos de saúde (12) e educação (8) do RREO 2026 ainda não estão no SICONFI: a parcela das transferências e os percentuais aplicados abaixo são SIMULADOS. */
+var TRANSF_CONST = rK(RECN.TRF.arr * 0.62);
+var BASE_IT = soma(BASE_IT_IDS.map(function (k) { return RECN[k]; }), "arr") + TRANSF_CONST;
+var SAUDE_ASPS = rK(BASE_IT * 0.214), EDU_MDE = rK(BASE_IT * 0.272);
+var FUNDEB_REC = rK(RECN.TRF.arr * 0.21), FUNDEB_REM = rK(FUNDEB_REC * 0.746);
 /* RCL 12 meses e despesa com pessoal (Executivo) */
-var RCL = { correntes: 512300000, dedFundeb: 52400000, dedPrev: 11300000 }; RCL.valor = RCL.correntes - RCL.dedFundeb - RCL.dedPrev;
-var PESSOAL = [["SAU", 62.4], ["EDU", 98.1], ["OBR", 10.4], ["URB", 1.9], ["ADM", 11.0], ["PLA", 4.0], ["CPL", 2.2], ["COM", 1.6], ["ASS", 7.9], ["FIN", 6.3], ["GAB", 3.1], ["CUL", 2.2], ["ESP", 2.8], ["AGR", 1.9], ["MAM", 2.8], ["SEG", 5.1]].map(function (p) { return { id: p[0], nome: SECN[p[0]].nome, valor: rK(p[1] * M) }; });
+var RCL = { correntes: 806006495, dedFundeb: 51318260, dedPrev: 0, fonte: "RREO 5º bimestre/2026, Anexo 3 (12 meses até out/2026)" }; RCL.valor = RCL.correntes - RCL.dedFundeb - RCL.dedPrev;
+var RCL_RGF = 751270195; // RCL do RGF do 2º quadrimestre/2026 (12 meses até ago/2026), base oficial dos limites de pessoal e dívida
+/* Total real: despesa total com pessoal do Executivo, RGF 2º quadrimestre/2026 (12 meses). A divisão por secretaria é ESTIMADA. */
+var PESSOAL = [["SAU",85270842],["EDU",134055602],["OBR",14211807],["URB",2596388],["ADM",15031719],["PLA",5466080],["CPL",3006344],["COM",2186432],["ASS",10795507],["FIN",8609075],["GAB",4236212],["CUL",3006344],["ESP",3826256],["AGR",2596388],["MAM",3826256],["SEG",6969249]].map(function (p) { return { id: p[0], nome: SECN[p[0]].nome, valor: p[1] }; });
 var PESSOAL_T = soma(PESSOAL, "valor");
-var DIVIDA = 61200000;
+var DIVIDA = -10247245; // dívida consolidada líquida, RGF 2º quadrimestre/2026 (negativa: o caixa supera a dívida)
 var LIM = [
-  { id: "pes", nome: "Despesa com pessoal (Executivo)", valor: PESSOAL_T, base: RCL.valor, baseNome: "Receita Corrente Líquida (12 meses)", limite: 54, alerta: 48.6, prudencial: 51.3, tipo: "max", lei: "LRF, arts. 19, 20 e 59" },
-  { id: "sau", nome: "Aplicação em saúde", valor: SAUDE_ASPS, base: BASE_IT, baseNome: "Impostos e transferências constitucionais (jan–out)", limite: 15, tipo: "min", lei: "LC 141/2012, art. 7º" },
-  { id: "edu", nome: "Aplicação em educação", valor: EDU_MDE, base: BASE_IT, baseNome: "Impostos e transferências constitucionais (jan–out)", limite: 25, tipo: "min", lei: "CF, art. 212" },
-  { id: "fun", nome: "FUNDEB na remuneração dos profissionais", valor: FUNDEB_REM, base: RECN.FUNDEB.arr, baseNome: "FUNDEB recebido (jan–out)", limite: 70, tipo: "min", lei: "Lei 14.113/2020, art. 26" },
-  { id: "div", nome: "Dívida consolidada líquida", valor: DIVIDA, base: RCL.valor, baseNome: "Receita Corrente Líquida (12 meses)", limite: 120, tipo: "max", lei: "Resolução do Senado 40/2001" }
+  { id: "pes", nome: "Despesa com pessoal (Executivo)", valor: PESSOAL_T, base: RCL_RGF, baseNome: "Receita Corrente Líquida (RGF, 12 meses até ago/2026)", fonte: "RGF 2º quadrimestre/2026", limite: 54, alerta: 48.6, prudencial: 51.3, tipo: "max", lei: "LRF, arts. 19, 20 e 59" },
+  { id: "sau", sim: 1, nome: "Aplicação em saúde", valor: SAUDE_ASPS, base: BASE_IT, baseNome: "Impostos e transferências constitucionais (jan–out)", limite: 15, tipo: "min", lei: "LC 141/2012, art. 7º" },
+  { id: "edu", sim: 1, nome: "Aplicação em educação", valor: EDU_MDE, base: BASE_IT, baseNome: "Impostos e transferências constitucionais (jan–out)", limite: 25, tipo: "min", lei: "CF, art. 212" },
+  { id: "fun", sim: 1, nome: "FUNDEB na remuneração dos profissionais", valor: FUNDEB_REM, base: FUNDEB_REC, baseNome: "FUNDEB recebido (jan–out)", limite: 70, tipo: "min", lei: "Lei 14.113/2020, art. 26" },
+  { id: "div", nome: "Dívida consolidada líquida", valor: DIVIDA, base: RCL_RGF, baseNome: "Receita Corrente Líquida (RGF, 12 meses até ago/2026)", fonte: "RGF 2º quadrimestre/2026", limite: 120, tipo: "max", lei: "Resolução do Senado 40/2001" }
 ].map(function (l) { l.pct = r2(l.valor / l.base * 100);
   if (l.tipo === "max") l.nivel = l.pct > l.limite ? "bad" : (l.prudencial && l.pct > l.prudencial ? "bad" : (l.alerta && l.pct > l.alerta ? "warn" : "ok"));
   else l.nivel = l.pct < l.limite ? "bad" : (l.pct < l.limite + 1.5 ? "warn" : "ok");
@@ -549,9 +556,9 @@ var COMP = {
   edu: partes(EDU_MDE, [["Ensino fundamental", .52, "Escolas municipais do 1º ao 9º ano"], ["Educação infantil (creche e pré-escola)", .31, "Creches e pré-escolas"], ["Transporte escolar", .07, "Rotas urbanas e rurais"], ["Administração e apoio ao ensino", .10, "Secretaria, formação de professores e materiais"]]),
   fun: partes(FUNDEB_REM, [["Professores do ensino fundamental", .55, "Remuneração dos profissionais em efetivo exercício"], ["Profissionais da educação infantil", .31, "Professores de creche e pré-escola"], ["Encargos patronais dos profissionais", .14, "Contribuição previdenciária sobre a folha do magistério"]])
 };
-var DC_TOTAL = 78500000;
-var DC = partes(DC_TOTAL, [["Financiamento Caixa (infraestrutura urbana)", .44, "Contrato de longo prazo para pavimentação e drenagem"], ["BNDES – PMAT (modernização da gestão)", .154, "Programa de modernização administrativa e tributária"], ["Parcelamento previdenciário (INSS)", .273, "Débitos previdenciários parcelados"], ["Precatórios posteriores a 05/05/2000", .133, "Condenações judiciais incluídas na dívida"]]);
-var CORR = partes(RCL.correntes, [["Impostos, taxas e contribuições", .2264, "IPTU, ISS, ITBI, IRRF, taxas e contribuições (12 meses)"], ["Transferências correntes", .7246, "FPM, ICMS, IPVA, FUNDEB, SUS e outras (12 meses)"], ["Outras receitas correntes", .049, "Receitas patrimoniais, de serviços e diversas (12 meses)"]]);
+var DC_TOTAL = 74019271; // dívida consolidada, RGF 2º quadrimestre/2026 (real); a divisão por contrato abaixo é simulada
+var DC = partes(DC_TOTAL, [["Financiamento Caixa (infraestrutura urbana) [simulado]", .44, "Contrato de longo prazo para pavimentação e drenagem"], ["BNDES – PMAT (modernização da gestão) [simulado]", .154, "Programa de modernização administrativa e tributária"], ["Parcelamento previdenciário (INSS) [simulado]", .273, "Débitos previdenciários parcelados"], ["Precatórios posteriores a 05/05/2000 [simulado]", .133, "Condenações judiciais incluídas na dívida"]]);
+var CORR = [{"nome":"Impostos, taxas e contribuições de melhoria","valor":130040570,"nota":"IPTU, ISS, ITBI, IRRF, taxas (12 meses, RREO Anexo 3)"},{"nome":"Contribuições","valor":55777150,"nota":"Contribuições sociais e de iluminação pública (12 meses)"},{"nome":"Receita patrimonial","valor":64427319,"nota":"Rendimentos de aplicações e uso de bens (12 meses)"},{"nome":"Receita de serviços","valor":31296826,"nota":"Serviços prestados pelo município (12 meses)"},{"nome":"Transferências correntes","valor":520648581,"nota":"FPM, ICMS, IPVA, FUNDEB, SUS e outras (12 meses)"},{"nome":"Outras receitas correntes","valor":3816049,"nota":"Multas, indenizações e diversas (12 meses)"}];
 
 /* ---- licitações (Lei 14.133/2021): 43 processos de 2026, de todas as formas de contratação ---- */
 var FASES = ["Planejamento", "Edital publicado", "Disputa", "Habilitação e recursos", "Homologado", "Deserto ou fracassado", "Revogado"];
@@ -689,6 +696,8 @@ LIC.filter(ehCompraHom).forEach(function (l, i) {
   c.total = c.ini + c.adit; c.aditPct = 0; c.diasFim = dias(POS, c.fim); c.saldo = c.total - c.med; l.ct = c.id; CT.push(c);
 });
 var CTN = {}; CT.forEach(function (c) { CTN[c.id] = c; });
+/* Publicações reais da Prefeitura no PNCP (consulta em 09/12/2026). Os 57 processos da tabela principal são simulados. */
+var PNCP_REAIS = [["18468033000126-1-000206/2026","Edital 110/2026","Pregão eletrônico","Revisões periódicas de garantia de 5 picapes Volkswagen Saveiro 2026/2027 da frota","abertura 03/08/2026",106109],["18468033000126-1-000290/2026","Edital 145/2026","Pregão eletrônico","Serviços de computação em nuvem (cloud computing)","publicado 20/10/2026 · revogado",null],["18468033000126-1-000309/2026","Leilão 4/2026","Leilão eletrônico","Alienação de dois imóveis urbanos do município (Lei municipal 5.962/2026)","publicado 10/11/2026",null],["18468033000126-1-000323/2026","Edital 157/2026","Pregão eletrônico","Registro de preços: materiais e insumos odontológicos para a Secretaria de Saúde","abertura 11/12/2026",2608632],["18468033000126-1-000326/2026","Edital 158/2026","Pregão eletrônico","Registro de preços: parques infantis em madeira plástica para escolas e praças","abertura 17/12/2026",839667],["18468033000126-1-000327/2026","Edital 159/2026","Pregão eletrônico","Componentes para circuito fechado de TV (CFTV) e alarme em unidade municipal","publicado 03/12/2026",null],["18468033000126-1-000328/2026","Edital 160/2026","Pregão eletrônico","Materiais elétricos para sistema de proteção contra descargas atmosféricas (SPDA)","publicado 04/12/2026",null],["18468033000126-1-000329/2026","Inexigibilidade 41/2026","Inexigibilidade","Rede de energia elétrica para o campo de futebol de distrito","publicado 04/12/2026",null],["18468033000126-1-000330/2026","Edital 161/2026","Pregão eletrônico","Registro de preços: controle de pragas, escorpiões, pombos e abelhas","publicado 08/12/2026",null],["18468033000126-1-000331/2026","Edital 162/2026","Pregão eletrônico","Registro de preços: equipamentos de proteção individual (EPI)","publicado 09/12/2026",null],["18468033000126-1-000332/2026","Dispensa 118/2026","Dispensa","Bonecos mascotes para atividades pedagógicas da Secretaria de Educação","publicado 09/12/2026",null],["18468033000126-1-000333/2026","Dispensa 119/2026","Dispensa","Equipamentos para a cantina municipal da Secretaria de Assistência Social","publicado 09/12/2026",null]].map(function (p) { return { pncp: p[0], numero: p[1], modalidade: p[2], objeto: p[3], situacao: p[4], valor_estimado: p[5] }; });
 var LICN = {}; LIC.forEach(function (l) { LICN[l.id] = l; });
 
 /* ---- filas da saúde ---- */
@@ -827,9 +836,9 @@ function regua(lims) { // limites legais: barra 0..escala com linha do limite
   var s = '<svg viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="Régua dos limites legais">';
   lims.forEach(function (l, i) { var y = i * rh, esc2 = l.escala || Math.max(l.limite * 1.6, l.pct * 1.15), x = function (p) { return 10 + (W - 130) * Math.min(p, esc2) / esc2; }, k = CH.push(l.det) - 1;
     s += '<g class="hit" data-ch="' + k + '" tabindex="0"><rect x="0" y="' + y + '" width="' + W + '" height="' + rh + '" fill="transparent"/>' +
-      '<text x="10" y="' + (y + 18) + '" style="font-size:14px;font-weight:600">' + esc(l.nome) + "</text>" +
+      '<text x="10" y="' + (y + 18) + '" style="font-size:14px;font-weight:600">' + esc(l.nome) + (l.sim ? '<tspan class="sim-t" dx="8">simulado</tspan>' : "") + "</text>" +
       '<rect x="10" y="' + (y + 28) + '" width="' + (W - 130) + '" height="16" rx="8" fill="var(--surface2)" stroke="var(--line)"/>' +
-      '<rect class="bar" x="10" y="' + (y + 28) + '" width="' + (x(l.pct) - 10) + '" height="16" rx="8" fill="' + cor(l.nivel) + '"/>' +
+      '<rect class="bar" x="10" y="' + (y + 28) + '" width="' + Math.max(0, x(l.pct) - 10) + '" height="16" rx="8" fill="' + cor(l.nivel) + '"/>' +
       '<line x1="' + x(l.limite) + '" x2="' + x(l.limite) + '" y1="' + (y + 22) + '" y2="' + (y + 50) + '" stroke="var(--ink)" stroke-width="2.5"/>' +
       '<text class="lbl" x="' + x(l.limite) + '" y="' + (y + 62) + '" text-anchor="middle">' + (l.tipo === "min" ? "mín. " : "máx. ") + pc(l.limite, l.limite % 1 ? 1 : 0) + "</text>" +
       (l.alerta ? '<line x1="' + x(l.alerta) + '" x2="' + x(l.alerta) + '" y1="' + (y + 26) + '" y2="' + (y + 46) + '" stroke="var(--warn)" stroke-width="2" stroke-dasharray="3 3"/>' : "") +
@@ -847,7 +856,7 @@ function grafico(g) {
 
 /* ======================= SOLUÇÕES DA CSC (10) ======================= */
 function detSec(campo, titulo) { return { titulo: titulo, lead: "Soma por secretaria. O total é igual ao número clicado.", cols: [{ t: "Secretaria", k: "nome" }, { t: titulo, k: campo, n: 1, f: mi }], linhas: SEC.slice().sort(function (a, b) { return b[campo] - a[campo]; }), total: (function () { var o = {}; o[campo] = DESP[campo]; return o; })(), onRow: function (s) { return fichaSec(s); } }; }
-function fichaSec(s) { return { ficha: true, titulo: s.nome, pares: [["Dotação inicial", mi(s.ini)], ["Suplementações", mi(s.sup)], ["Anulações", mi(s.anu)], ["Dotação atualizada", mi(s.atu)], ["Empenhado", mi(s.emp) + " (" + pc(s.emp / s.atu * 100) + ")"], ["Liquidado", mi(s.liq) + " (" + pc(s.liq / s.atu * 100) + ")"], ["Pago", mi(s.pag)], ["Liquidado a pagar", mi(s.aPag)], ["Empenhado a liquidar", mi(s.aLiq)]], conta: "Dotação atualizada = inicial + suplementações − anulações. Liquidado a pagar = liquidado − pago." }; }
+function fichaSec(s) { return { ficha: true, titulo: s.nome, pares: [["Função de governo", s.funcao], ["Dotação inicial", mi(s.ini)], ["Suplementações (líquidas)", mi(s.sup)], ["Anulações (líquidas)", mi(s.anu)], ["Dotação atualizada", mi(s.atu)], ["Empenhado", mi(s.emp) + " (" + pc(s.emp / s.atu * 100) + ")"], ["Liquidado", mi(s.liq) + " (" + pc(s.liq / s.atu * 100) + ")"], ["Pago [simulado]", mi(s.pag)], ["Liquidado a pagar [simulado]", mi(s.aPag)], ["Empenhado a liquidar", mi(s.aLiq)], ["Fonte", "RREO 5º bimestre/2026, Anexo 2 (SICONFI)" + (s.est ? ". " + s.est : "")]], conta: "Dotação atualizada = inicial + suplementações − anulações. Liquidado a pagar = liquidado − pago." }; }
 function detRec(lista) { return { titulo: "Receita prevista × arrecadada (jan–out)", lead: "Previsto até outubro e arrecadado até outubro, por receita.", cols: [{ t: "Receita", k: "nome" }, { t: "Previsto até out", k: "prevAte", n: 1, f: mi }, { t: "Arrecadado", k: "arr", n: 1, f: mi }, { t: "Diferença", k: function (r) { return (r.arr - r.prevAte >= 0 ? "+" : "−") + mi(Math.abs(r.arr - r.prevAte)); }, n: 1 }], linhas: lista, total: { prevAte: soma(lista, "prevAte"), arr: soma(lista, "arr") } }; }
 
 var SOL = {};
@@ -855,25 +864,25 @@ SOL.PE = function () {
   var exec = DESP.liq / DESP.atu * 100, rec = RECT.arr / RECT.prevAte * 100, criticos = LIM.filter(function (l) { return l.nivel !== "ok"; });
   var zv = ZAB.filter(function (z) { return z.venc; }).length, obp = OB.filter(function (o) { return o.sit === "Paralisada"; });
   return {
-    sintese: { n: criticos.length ? "warn" : "ok", t: "Contas em ordem, com um ponto de atenção: a <b>despesa com pessoal está em " + pc(LIMN.pes.pct) + " da RCL</b>, acima do limite de alerta (48,6%). A arrecadação está em <b>" + pc(rec) + " do previsto</b> até outubro." },
+    sintese: { n: LIMN.pes.nivel !== "ok" || rec < 90 ? "warn" : "ok", t: "A <b>despesa com pessoal está em " + pc(LIMN.pes.pct) + " da RCL</b>, " + (LIMN.pes.nivel === "ok" ? "abaixo do limite de alerta (48,6%)" : "acima do limite de alerta (48,6%)") + ", e a <b>dívida líquida é " + (DIVIDA < 0 ? "negativa" : pc(LIMN.div.pct) + " da RCL") + "</b> (RGF). A arrecadação está em <b>" + pc(rec) + " do previsto</b> até outubro (RREO)." },
     kpis: [
       { r: "Orçamento executado (liquidado)", v: pc(exec), c: mi(DESP.liq) + " de " + mi(DESP.atu), n: "info", go: "FI" },
       { r: "Arrecadação × previsto até outubro", v: pc(rec), c: mi(RECT.arr) + " de " + mi(RECT.prevAte), n: rec >= 98 ? "ok" : "warn", go: "GT" },
       { r: "Limites legais em atenção", v: String(criticos.length) + " de " + LIM.length, c: criticos.map(function (l) { return l.nome; }).join(", ") || "todos cumpridos", n: criticos.length ? "warn" : "ok", go: "LL" },
-      { r: "Pedidos de zeladoria vencidos", v: nf(zv), c: "de " + nf(ZAB.length) + " pedidos abertos", n: zv > 60 ? "bad" : "warn", go: "ZU" },
-      { r: "Obras paralisadas", v: String(obp.length), c: "sem medição há mais de 90 dias", n: obp.length ? "bad" : "ok", go: "OB" }
+      { r: "Pedidos de zeladoria vencidos [simulado]", v: nf(zv), c: "de " + nf(ZAB.length) + " pedidos abertos", n: zv > 60 ? "bad" : "warn", go: "ZU" },
+      { r: "Obras paralisadas [simulado]", v: String(obp.length), c: "sem medição há mais de 90 dias", n: obp.length ? "bad" : "ok", go: "OB" }
     ],
     grafico: { tipo: "regua", titulo: "Limites legais", dados: LIM.map(function (l) { return Object.assign({}, l, { det: detLim(l) }); }), hint: "Toque num limite para ver como ele é calculado." },
     graficoT: "Limites legais e da LRF", graficoS: "Posição em " + POS_TXT,
-    acoes: [{ t: "Conter crescimento da folha até dezembro para não passar do limite prudencial (51,3%)", r: "Administração e Finanças", p: "imediato" },
+    acoes: [{ t: LIMN.pes.nivel === "ok" ? "Projetar a folha de novembro e dezembro (13º salário) contra a RCL e manter a pessoal abaixo de 48,6%" : "Conter crescimento da folha até dezembro para não passar do limite prudencial (51,3%)", r: "Administração e Finanças", p: LIMN.pes.nivel === "ok" ? "30 dias" : "imediato" },
       { t: "Cobrar plano de retomada das " + obp.length + " obras paralisadas", r: "Obras", p: "15 dias" },
       { t: "Mutirão de iluminação nos bairros com mais pedidos vencidos", r: "Obras e Serviços Urbanos", p: "30 dias" }],
     exc: { t: "Pontos que pedem decisão", cols: [{ t: "Assunto", k: "a" }, { t: "Situação", k: "s", html: 1 }, { t: "Onde ver", k: "o" }], linhas: [
-      { a: "Despesa com pessoal: " + pc(LIMN.pes.pct) + " da RCL", s: chip("warn", "Acima do alerta"), o: "Limites legais", go: "LL" },
-      { a: obp.map(function (o) { return o.nome; }).join(" e "), s: chip("bad", "Paralisadas"), o: "Obras", go: "OB" },
-      { a: "IPTU: " + pc(RECN.IPTU.arr / RECN.IPTU.prevAte * 100) + " do previsto", s: chip("warn", "Abaixo do previsto"), o: "Arrecadação", go: "GT" },
-      { a: nf(FS_180) + " pessoas esperam há mais de 180 dias", s: chip("bad", "Fila longa"), o: "Filas da saúde", go: "FS" }], onRow: function (l) { return { go: l.go }; } },
-    fonte: "Base consolidada de demonstração (orçamento, receitas, folha, obras, saúde e zeladoria)", lei: "LRF (LC 101/2000) · Lei 4.320/1964 · Lei 14.129/2021"
+      { a: "Arrecadação até outubro: " + pc(rec) + " do previsto (RREO)", s: rec < 95 ? chip("warn", "Abaixo do previsto") : chip("ok", "No previsto"), o: "Arrecadação", go: "GT" },
+      { a: "Despesa com pessoal: " + pc(LIMN.pes.pct) + " da RCL (RGF)", s: LIMN.pes.nivel === "ok" ? chip("ok", "Abaixo do alerta") : chip("warn", "Acima do alerta"), o: "Limites legais", go: "LL" },
+      { a: obp.map(function (o) { return o.nome; }).join(" e ") + " [simulado]", s: chip("bad", "Paralisadas"), o: "Obras", go: "OB" },
+      { a: nf(FS_180) + " pessoas esperam há mais de 180 dias [simulado]", s: chip("bad", "Fila longa"), o: "Filas da saúde", go: "FS" }], onRow: function (l) { return { go: l.go }; } },
+    fonte: "SICONFI/Tesouro Nacional: RREO 5º bimestre/2026 (orçamento e receitas) e RGF 2º quadrimestre/2026 (pessoal e dívida). Obras, filas e zeladoria: simulados", lei: "LRF (LC 101/2000) · Lei 4.320/1964 · Lei 14.129/2021"
   };
 };
 function sinal(v) { return v < 0 ? "−" + mi(-v) : mi(v); }
@@ -902,10 +911,10 @@ function detNum(l) {
   return detParte(l.nome + ": o que foi aplicado", "Onde o valor foi aplicado (despesa liquidada). Toque num item para ver o que inclui.", COMP[l.id], l.valor);
 }
 function detBase(l) {
-  if (l.id === "pes" || l.id === "div") return detRCL();
-  if (l.id === "fun") return detRecMes(RECN.FUNDEB);
-  var ls = BASE_IT_IDS.map(function (k) { return { nome: RECN[k].nome, valor: RECN[k].arr, r: RECN[k] }; });
-  return detParte("Impostos e transferências constitucionais (jan–out)", "Receitas que formam a base de saúde e educação. Toque numa receita para ver mês a mês.", ls, l.base, function (x) { return detRecMes(x.r); });
+  if (l.id === "pes" || l.id === "div") return detConta("Receita Corrente Líquida (RGF)", "RCL de 12 meses até agosto/2026, publicada no Relatório de Gestão Fiscal do 2º quadrimestre (SICONFI). A RCL de 12 meses até outubro (RREO) é " + mi(RCL.valor) + ".", [{ nome: "RCL ajustada (RGF 2º quadrimestre/2026)", valor: RCL_RGF, nota: "Receitas correntes de set/2025 a ago/2026 menos as deduções da LRF (RGF, SICONFI)" }]);
+  if (l.id === "fun") return detConta("FUNDEB recebido (jan–out) [simulado]", "Estimativa: o anexo de educação do RREO 2026 ainda não está no SICONFI.", [{ nome: "FUNDEB recebido (estimado) [simulado]", valor: FUNDEB_REC, nota: "Estimativa sobre as transferências correntes reais" }]);
+  var ls = BASE_IT_IDS.map(function (k) { return { nome: RECN[k].nome, valor: RECN[k].arr, r: RECN[k] }; }).concat([{ nome: "Transferências constitucionais (FPM, ICMS, IPVA, ITR) [simulado]", valor: TRANSF_CONST, r: null }]);
+  return detParte("Impostos e transferências constitucionais (jan–out)", "IPTU, ISS, ITBI e IRRF: reais (RREO). Transferências constitucionais: estimadas. Toque num imposto para ver mês a mês.", ls, l.base, function (x) { return x.r ? detRecMes(x.r) : { ficha: true, titulo: x.nome, pares: [["Valor", real(x.valor)], ["Origem", "Estimativa de 62% das transferências correntes reais"]] }; });
 }
 function detLim(l) {
   var lim = function (v) { return pc(v, v % 1 ? 1 : 0); };
@@ -918,17 +927,17 @@ function detLim(l) {
 }
 SOL.LL = function () {
   if (!veTodos("lim")) return llSec();
-  var p = LIMN.pes, folga = (p.prudencial / 100 * RCL.valor) - p.valor;
+  var p = LIMN.pes, folga = (p.prudencial / 100 * p.base) - p.valor;
   return {
-    sintese: { n: "warn", t: "Saúde (" + pc(LIMN.sau.pct) + "), educação (" + pc(LIMN.edu.pct) + ") e FUNDEB (" + pc(LIMN.fun.pct) + ") cumprem o mínimo. A <b>despesa com pessoal está em " + pc(p.pct) + "</b>, acima do alerta: restam <b>" + mi(folga) + "</b> até o limite prudencial." },
-    kpis: LIM.slice(0, 4).map(function (l) { return { r: l.nome, v: pc(l.pct), c: (l.tipo === "min" ? "mínimo " : "máximo ") + pc(l.limite, l.limite % 1 ? 1 : 0) + (l.alerta ? " · alerta " + pc(l.alerta) : ""), n: l.nivel, det: detLim(l) }; }),
+    sintese: { n: p.nivel === "ok" ? "ok" : "warn", t: "A <b>despesa com pessoal está em " + pc(p.pct) + " da RCL</b> (RGF do 2º quadrimestre): " + (p.nivel === "ok" ? "abaixo do alerta (48,6%), com <b>" + mi(folga) + "</b> de folga até o prudencial" : "acima do alerta: restam <b>" + mi(folga) + "</b> até o prudencial") + ". A <b>dívida consolidada líquida é " + (DIVIDA < 0 ? "negativa" : pc(LIMN.div.pct)) + "</b>: o caixa supera a dívida. Saúde, educação e FUNDEB [simulado]: o SICONFI ainda não tem esses anexos de 2026." },
+    kpis: [LIMN.pes, LIMN.div, LIMN.sau, LIMN.edu].map(function (l) { return { r: l.nome + (l.sim ? " [simulado]" : ""), v: pc(l.pct), c: (l.tipo === "min" ? "mínimo " : "máximo ") + pc(l.limite, l.limite % 1 ? 1 : 0) + (l.alerta ? " · alerta " + pc(l.alerta) : ""), n: l.nivel, det: detLim(l) }; }),
     grafico: { tipo: "regua", dados: LIM.map(function (l) { return Object.assign({}, l, { det: detLim(l) }); }), hint: "Toque num limite para ver numerador, base e cálculo." },
     graficoT: "Régua dos limites", graficoS: "Linha preta = limite legal; tracejado laranja = limite de alerta da LRF",
-    acoes: [{ t: "Suspender novas contratações e horas extras não essenciais até dezembro", r: "Administração", p: "imediato" },
+    acoes: [p.nivel === "ok" ? { t: "Manter a folha abaixo do alerta: projetar o 13º salário contra a RCL", r: "Administração", p: "30 dias" } : { t: "Suspender novas contratações e horas extras não essenciais até dezembro", r: "Administração", p: "imediato" },
       { t: "Projetar a folha de novembro e dezembro (13º salário) contra a RCL", r: "Finanças", p: "7 dias" },
       { t: "Publicar o Relatório de Gestão Fiscal do 3º quadrimestre no prazo", r: "Controle interno", p: "30/01/2027" }],
-    exc: { t: "Secretarias com maior despesa de pessoal", cols: [{ t: "Secretaria", k: "nome" }, { t: "Pessoal (12 meses)", k: "valor", n: 1, f: mi }, { t: "% da RCL", k: function (x) { return pc(x.valor / RCL.valor * 100, 2); }, n: 1 }], linhas: PESSOAL.slice().sort(function (a, b) { return b.valor - a.valor; }).slice(0, 5), onRow: function (x) { return fichaSec(SECN[x.id]); } },
-    fonte: "RCL de 12 meses: " + mi(RCL.valor) + " (receitas correntes " + mi(RCL.correntes) + " − deduções " + mi(RCL.dedFundeb + RCL.dedPrev) + ")", lei: "LRF arts. 19, 20, 22 e 59 · LC 141/2012 · CF art. 212 · Lei 14.113/2020 · Res. Senado 40/2001"
+    exc: { t: "Secretarias com maior despesa de pessoal [estimado]", cols: [{ t: "Secretaria", k: "nome" }, { t: "Pessoal (12 meses)", k: "valor", n: 1, f: mi }, { t: "% da RCL", k: function (x) { return pc(x.valor / RCL_RGF * 100, 2); }, n: 1 }], linhas: PESSOAL.slice().sort(function (a, b) { return b.valor - a.valor; }).slice(0, 5), onRow: function (x) { return fichaSec(SECN[x.id]); } },
+    fonte: "RGF 2º quadrimestre/2026 (SICONFI): pessoal " + mi(PESSOAL_T) + ", RCL " + mi(RCL_RGF) + ", dívida consolidada " + mi(DC_TOTAL) + ". Divisão por secretaria estimada", lei: "LRF arts. 19, 20, 22 e 59 · LC 141/2012 · CF art. 212 · Lei 14.113/2020 · Res. Senado 40/2001"
   };
 };
 SOL.OR = function () {
@@ -937,60 +946,60 @@ SOL.OR = function () {
   var F = Object.keys(funcs).map(function (k) { return funcs[k]; }).sort(function (a, b) { return b.atu - a.atu; });
   var usado = DESP.sup, pu = usado / LIMITE_SUPLEMENTACAO * 100;
   return {
-    sintese: { n: "ok", t: "A LOA de " + mi(DESP.ini) + " foi ajustada para <b>" + mi(DESP.atu) + "</b>. Ainda é possível suplementar <b>" + mi(LIMITE_SUPLEMENTACAO - usado) + "</b> por decreto, sem nova lei." },
+    sintese: { n: "ok", t: "A LOA de " + mi(DESP.ini) + " foi ajustada para <b>" + mi(DESP.atu) + "</b>. Ainda é possível suplementar <b>" + mi(LIMITE_SUPLEMENTACAO - usado) + "</b> por decreto, sem nova lei [simulado]." },
     kpis: [
       { r: "LOA aprovada (dotação inicial)", v: mi(DESP.ini), c: "receita prevista: " + mi(RECT.prev), n: "info", det: detSec("ini", "Dotação inicial") },
       { r: "Dotação atualizada", v: mi(DESP.atu), c: "+" + mi(DESP.sup) + " suplementado · −" + mi(DESP.anu) + " anulado", n: "info", det: detSec("atu", "Dotação atualizada") },
-      { r: "Limite de suplementação usado", v: pc(pu), c: mi(usado) + " de " + mi(LIMITE_SUPLEMENTACAO) + " (20% da LOA)", n: pu > 85 ? "bad" : pu > 60 ? "warn" : "ok", det: detSec("sup", "Suplementações") },
-      { r: "Prazos de 2027", v: "LDO ✓ · LOA ✓", c: "LDO 2027 e LOA 2027 enviadas à Câmara no prazo", n: "ok", det: { titulo: "Calendário orçamentário", cols: [{ t: "Peça", k: "a" }, { t: "Prazo (Lei Orgânica)", k: "b" }, { t: "Situação", k: "c", html: 1 }], linhas: [{ a: "PPA 2026–2029", b: "vigente", c: chip("ok", "Em execução (2º ano)") }, { a: "LDO 2027", b: "15/04/2026", c: chip("ok", "Enviada em 10/04") }, { a: "LOA 2027", b: "30/09/2026", c: chip("ok", "Enviada em 26/09") }, { a: "Audiência pública da LOA 2027", b: "antes da votação", c: chip("warn", "Agendar") }] } }
+      { r: "Limite de suplementação usado [simulado]", v: pc(pu), c: mi(usado) + " de " + mi(LIMITE_SUPLEMENTACAO) + " (20% da LOA)", n: pu > 85 ? "bad" : pu > 60 ? "warn" : "ok", det: detSec("sup", "Suplementações") },
+      { r: "Prazos de 2027 [simulado]", v: "LDO ✓ · LOA ✓", c: "LDO 2027 e LOA 2027 enviadas à Câmara no prazo", n: "ok", det: { titulo: "Calendário orçamentário", cols: [{ t: "Peça", k: "a" }, { t: "Prazo (Lei Orgânica)", k: "b" }, { t: "Situação", k: "c", html: 1 }], linhas: [{ a: "PPA 2026–2029", b: "vigente", c: chip("ok", "Em execução (2º ano)") }, { a: "LDO 2027", b: "15/04/2026", c: chip("ok", "Enviada em 10/04") }, { a: "LOA 2027", b: "30/09/2026", c: chip("ok", "Enviada em 26/09") }, { a: "Audiência pública da LOA 2027", b: "antes da votação", c: chip("warn", "Agendar") }] } }
     ],
     grafico: { tipo: "barras", f: mi, lw: 170, dados: F.map(function (x) { return { rotulo: x.nome, valor: x.atu, marca: x.liq, det: { titulo: "Função " + x.nome, lead: "Dotação atualizada por secretaria (traço = liquidado).", cols: [{ t: "Secretaria", k: "nome" }, { t: "Dotação atualizada", k: "atu", n: 1, f: mi }, { t: "Liquidado", k: "liq", n: 1, f: mi }], linhas: x.secs, total: { atu: x.atu, liq: x.liq }, onRow: fichaSec } }; }) },
     graficoT: "Orçamento por função de governo", graficoS: "Barra = dotação atualizada · traço = liquidado até outubro",
     acoes: [{ t: "Agendar a audiência pública da LOA 2027 antes da votação", r: "Planejamento", p: "15 dias" },
       { t: "Reservar margem de suplementação para o 13º salário", r: "Finanças", p: "novembro" }],
-    exc: { t: "Maiores suplementações do ano", cols: [{ t: "Secretaria", k: "nome" }, { t: "Suplementado", k: "sup", n: 1, f: mi }, { t: "Anulado", k: "anu", n: 1, f: mi }], linhas: SEC.filter(function (s) { return s.sup > 0; }).sort(function (a, b) { return b.sup - a.sup; }).slice(0, 5), onRow: fichaSec },
-    fonte: "LOA 2026 e créditos adicionais (demonstração)", lei: "CF art. 165 · Lei 4.320/1964 arts. 40–46 · Lei Orgânica do Município"
+    exc: { t: "Maiores aumentos de dotação no ano (líquidos, por função)", cols: [{ t: "Secretaria", k: "nome" }, { t: "Suplementado", k: "sup", n: 1, f: mi }, { t: "Anulado", k: "anu", n: 1, f: mi }], linhas: SEC.filter(function (s) { return s.sup > 0; }).sort(function (a, b) { return b.sup - a.sup; }).slice(0, 5), onRow: fichaSec },
+    fonte: "LOA 2026 e dotação atualizada: RREO 5º bimestre/2026, Anexo 2 (SICONFI)", lei: "CF art. 165 · Lei 4.320/1964 arts. 40–46 · Lei Orgânica do Município"
   };
 };
 SOL.FI = function () {
   if (!veTodos("orc")) return fiSec();
-  var baixa = SEC.filter(function (s) { return s.id !== "ENC"; }).sort(function (a, b) { return a.liq / a.atu - b.liq / b.atu; })[0];
+  var baixa = SEC.filter(function (s) { return ["ENC", "PRV", "LEG", "SAN"].indexOf(s.id) < 0 && s.atu > 3 * M; }).sort(function (a, b) { return a.liq / a.atu - b.liq / b.atu; })[0];
   return {
-    sintese: { n: "warn", t: "Até outubro foram liquidados <b>" + mi(DESP.liq) + "</b> (" + pc(DESP.liq / DESP.atu * 100) + " do orçamento). Há <b>" + mi(DESP.aPag) + "</b> liquidados aguardando pagamento. A menor execução é em " + baixa.nome + " (" + pc(baixa.liq / baixa.atu * 100) + ")." },
+    sintese: { n: "warn", t: "Até outubro foram liquidados <b>" + mi(DESP.liq) + "</b> (" + pc(DESP.liq / DESP.atu * 100) + " da dotação atualizada, RREO). Há <b>" + mi(DESP.aPag) + "</b> liquidados aguardando pagamento [simulado]. A menor execução é em " + baixa.nome + " (" + pc(baixa.liq / baixa.atu * 100) + ")." },
     kpis: [
       { r: "Dotação atualizada", v: mi(DESP.atu), c: "inicial " + mi(DESP.ini) + " + sup. − anul.", n: "info", det: detSec("atu", "Dotação atualizada") },
       { r: "Empenhado (reservado)", v: mi(DESP.emp), c: pc(DESP.emp / DESP.atu * 100) + " da dotação", n: "info", det: detSec("emp", "Empenhado") },
       { r: "Liquidado (serviço entregue)", v: mi(DESP.liq), c: pc(DESP.liq / DESP.atu * 100) + " da dotação", n: "info", det: detSec("liq", "Liquidado") },
-      { r: "Pago", v: mi(DESP.pag), c: pc(DESP.pag / DESP.liq * 100) + " do liquidado", n: "ok", det: detSec("pag", "Pago") },
-      { r: "Liquidado a pagar", v: mi(DESP.aPag), c: "dívida com fornecedores já entregue", n: DESP.aPag > 15 * M ? "warn" : "ok", det: detSec("aPag", "Liquidado a pagar") }
+      { r: "Pago [simulado]", v: mi(DESP.pag), c: pc(DESP.pag / DESP.liq * 100) + " do liquidado", n: "ok", det: detSec("pag", "Pago") },
+      { r: "Liquidado a pagar [simulado]", v: mi(DESP.aPag), c: "dívida com fornecedores já entregue", n: DESP.aPag > 15 * M ? "warn" : "ok", det: detSec("aPag", "Liquidado a pagar") }
     ],
     grafico: { tipo: "barras", f: mi, lw: 210, dados: SEC.filter(function (s) { return s.id !== "ENC"; }).sort(function (a, b) { return b.atu - a.atu; }).map(function (s) { return { rotulo: s.nome, valor: s.atu, marca: s.liq, det: fichaSec(s) }; }) },
     graficoT: "Execução por secretaria", graficoS: "Barra = dotação atualizada · traço = liquidado",
     acoes: [{ t: "Priorizar o pagamento dos liquidados há mais de 30 dias", r: "Finanças", p: "7 dias" },
       { t: "Reunião com " + baixa.nome + " sobre a baixa execução", r: "Gabinete", p: "15 dias" }],
-    exc: { t: "Maior valor liquidado a pagar", cols: [{ t: "Secretaria", k: "nome" }, { t: "Liquidado a pagar", k: "aPag", n: 1, f: mi }, { t: "Empenhado a liquidar", k: "aLiq", n: 1, f: mi }], linhas: SEC.slice().sort(function (a, b) { return b.aPag - a.aPag; }).slice(0, 5), onRow: fichaSec },
-    fonte: "Execução orçamentária até " + POS_TXT, lei: "Lei 4.320/1964 (empenho, liquidação e pagamento) · LRF"
+    exc: { t: "Maior valor liquidado a pagar [simulado]", cols: [{ t: "Secretaria", k: "nome" }, { t: "Liquidado a pagar", k: "aPag", n: 1, f: mi }, { t: "Empenhado a liquidar", k: "aLiq", n: 1, f: mi }], linhas: SEC.slice().sort(function (a, b) { return b.aPag - a.aPag; }).slice(0, 5), onRow: fichaSec },
+    fonte: "Execução orçamentária até " + POS_TXT + ": RREO 5º bimestre/2026, Anexo 2 (SICONFI). Pago: simulado", lei: "Lei 4.320/1964 (empenho, liquidação e pagamento) · LRF"
   };
 };
 SOL.GT = function () {
-  var prop = REC.filter(function (r) { return ["IPTU", "ISS", "ITBI", "TAX"].indexOf(r.id) >= 0; }), propA = soma(prop, "arr"), propP = soma(prop, "prevAte");
-  var ip = RECN.IPTU, iss = RECN.ISS;
+  var imp = REC.filter(function (r) { return r.tipo === "imposto"; }), impA = soma(imp, "arr"), impP = soma(imp, "prevAte"), trf = RECN.TRF, ip = RECN.IPTU, iss = RECN.ISS;
+  var tot = RECT.arr / RECT.prevAte * 100;
   return {
-    sintese: { n: "warn", t: "A arrecadação total está em <b>" + pc(RECT.arr / RECT.prevAte * 100) + " do previsto</b>. O ISS está acima (" + pc(iss.arr / iss.prevAte * 100) + "), mas o <b>IPTU está em " + pc(ip.arr / ip.prevAte * 100) + "</b>: " + mi(ip.prevAte - ip.arr) + " abaixo do previsto até outubro." },
+    sintese: { n: tot >= 95 ? "ok" : "warn", t: "Até outubro o município arrecadou <b>" + mi(RECT.arr) + "</b>, <b>" + pc(tot) + " do previsto</b> para o período [previsão mensal estimada]. Impostos municipais: <b>" + mi(impA) + "</b> (ISS " + mi(iss.arr) + ", IPTU " + mi(ip.arr) + "). Transferências: " + mi(trf.arr) + "." },
     kpis: [
-      { r: "Arrecadado até outubro", v: mi(RECT.arr), c: pc(RECT.arr / RECT.prevAte * 100) + " de " + mi(RECT.prevAte) + " previstos", n: "info", det: detRec(REC) },
-      { r: "Receita própria (IPTU, ISS, ITBI, taxas)", v: mi(propA), c: pc(propA / propP * 100) + " do previsto", n: propA >= propP ? "ok" : "warn", det: detRec(prop) },
-      { r: "IPTU × previsto", v: pc(ip.arr / ip.prevAte * 100), c: "faltam " + mi(ip.prevAte - ip.arr), n: "warn", det: detRec([ip]) },
-      { r: "ISS × previsto", v: pc(iss.arr / iss.prevAte * 100), c: "+" + mi(iss.arr - iss.prevAte) + " acima", n: "ok", det: detRec([iss]) }
+      { r: "Arrecadado até outubro", v: mi(RECT.arr), c: pc(RECT.arr / RECT.prev * 100) + " da previsão anual de " + mi(RECT.prev), n: "info", det: detRec(REC) },
+      { r: "Impostos (IPTU, ISS, ITBI, IRRF)", v: mi(impA), c: pc(impA / impP * 100) + " do previsto no período [estimado]", n: impA >= impP * .95 ? "ok" : "warn", det: detRec(imp) },
+      { r: "Transferências correntes", v: mi(trf.arr), c: pc(trf.arr / trf.prevAte * 100) + " do previsto no período [estimado]", n: trf.arr >= trf.prevAte * .95 ? "ok" : "warn", det: detRecMes(trf) },
+      { r: "IPTU de janeiro a outubro", v: mi(ip.arr), c: "pico em abril: " + mi(ip.arrMes[3]) + " (cota única)", n: "info", det: detRecMes(ip) }
     ],
-    grafico: { tipo: "colunas", f: mi, rotulos: MES.slice(0, NMES), series: [{ nome: "Arrecadado", cor: "var(--accent)", valores: MES.slice(0, NMES).map(function (m, i) { return soma(REC, function (r) { return r.arrMes[i]; }); }) }, { nome: "Previsto", cor: "var(--muted)", tipo: "lin", valores: MES.slice(0, NMES).map(function (m, i) { return soma(REC, function (r) { return r.prevMes[i]; }); }) }],
+    grafico: { tipo: "colunas", f: mi, rotulos: MES.slice(0, NMES), series: [{ nome: "Arrecadado", cor: "var(--accent)", valores: MES.slice(0, NMES).map(function (m, i) { return soma(REC, function (r) { return r.arrMes[i]; }); }) }, { nome: "Previsto (estimado)", cor: "var(--muted)", tipo: "lin", valores: MES.slice(0, NMES).map(function (m, i) { return soma(REC, function (r) { return r.prevMes[i]; }); }) }],
       det: function (i) { return { titulo: "Arrecadação de " + MES[i] + "/2026", cols: [{ t: "Receita", k: "nome" }, { t: "Previsto", k: function (r) { return mi(r.prevMes[i]); }, n: 1 }, { t: "Arrecadado", k: function (r) { return mi(r.arrMes[i]); }, n: 1 }], linhas: REC, total: { } }; }, hint: "Toque num mês para ver cada receita." },
-    graficoT: "Arrecadação mês a mês", graficoS: "Colunas = arrecadado · linha = previsto",
-    acoes: [{ t: "Campanha de regularização do IPTU com desconto à vista", r: "Finanças", p: "30 dias" },
+    graficoT: "Arrecadação mês a mês", graficoS: "Colunas = arrecadado (RREO) · linha = previsto, distribuído pela sazonalidade dos últimos 12 meses",
+    acoes: [{ t: "Comparar IPTU e ISS de 2026 com 2025 quando sair o RREO do 6º bimestre", r: "Finanças", p: "janeiro" },
       { t: "Inscrever em dívida ativa os débitos de IPTU vencidos", r: "Procuradoria", p: "dezembro" },
       { t: "Preparar a transição do ISS para o IBS (reforma tributária)", r: "Finanças", p: "2027" }],
-    exc: { t: "Receitas abaixo do previsto", cols: [{ t: "Receita", k: "nome" }, { t: "% do previsto", k: function (r) { return pc(r.arr / r.prevAte * 100); }, n: 1 }, { t: "Diferença", k: function (r) { return "−" + mi(r.prevAte - r.arr); }, n: 1 }], linhas: REC.filter(function (r) { return r.arr < r.prevAte; }).sort(function (a, b) { return (b.prevAte - b.arr) - (a.prevAte - a.arr); }), onRow: function (r) { return detRec([r]); } },
-    fonte: "Receita prevista na LOA e arrecadada até " + POS_TXT, lei: "CTN · LC 116/2003 (ISS) · LRF art. 11 · EC 132/2023"
+    exc: { t: "Receitas abaixo do previsto no período [previsão estimada]", cols: [{ t: "Receita", k: "nome" }, { t: "% do previsto", k: function (r) { return pc(r.arr / r.prevAte * 100); }, n: 1 }, { t: "Diferença", k: function (r) { return "−" + mi(r.prevAte - r.arr); }, n: 1 }], linhas: REC.filter(function (r) { return r.arr < r.prevAte; }).sort(function (a, b) { return (b.prevAte - b.arr) - (a.prevAte - a.arr); }), onRow: function (r) { return detRecMes(r); } },
+    fonte: "RREO 5º bimestre/2026 (SICONFI): previsão atualizada e arrecadado por grupo (Anexo 1); IPTU, ISS, ITBI e IRRF mês a mês (Anexo 3)", lei: "CTN · LC 116/2003 (ISS) · LRF art. 11 · EC 132/2023"
   };
 };
 var FAIXAS = [["Até R$ 62,7 mil (dispensa por valor)", 0, 62725.59], ["R$ 62,7 mil a R$ 500 mil", 62725.6, 500000], ["R$ 500 mil a R$ 2 mi", 500000.01, 2000000], ["R$ 2 mi a R$ 5 mi", 2000000.01, 5000000], ["Acima de R$ 5 mi", 5000000.01, 1e12]];
@@ -1061,7 +1070,8 @@ SOL.LC = function () {
   };
 };
 function detLic(ls, t) { return { titulo: t, lead: qt(ls.length, "processo", "processos") + ". Toque num processo para ver a ficha completa.", cols: [{ t: "Processo", k: "id" }, { t: "Objeto", k: "objeto" }, { t: "Modalidade", k: "mod" }, { t: "Fase", k: "fase" }, { t: "Estimado", k: "est", n: 1, f: mil }, { t: "Contratado", k: function (l) { return l.contr ? mil(l.contr) + (l.receita ? " (venda)" : "") : "—"; }, n: 1 }], linhas: ls, total: { est: soma(ls, "est") }, onRow: fichaLic }; }
-function fichaLic(l) { var ct = l.ct ? CTN[l.ct] : null, fd = function (d) { return d ? fdata(d) : "—"; };
+function fichaLic(l) { var f = fichaLic0(l); f.sim = 1; return f; }
+function fichaLic0(l) { var ct = l.ct ? CTN[l.ct] : null, fd = function (d) { return d ? fdata(d) : "—"; };
   return { ficha: true, titulo: l.objeto, pares: [["Processo", l.id], ["Secretaria", SECN[l.sec].nome], ["Modalidade", l.mod], ["Tipo de objeto", l.cat], ["Critério de julgamento", l.crit], ["Registro de preços", l.srp ? "Sim (ata de registro de preços)" : "Não"], ["Participação ME/EPP", l.mepp], ["Fase", l.fase + (l.fi < 4 ? " · " + l.dias + " dias nesta fase" : "")],
     ["Abertura do processo", fd(l.ab)], ["Edital publicado", fd(l.pub)], ["Sessão de disputa", fd(l.ses)], ["Homologação", fd(l.hom)], ["Tempo até homologar", l.tempoHom !== null ? l.tempoHom + " dias" : "—"],
     ["Prazo do edital", l.du !== null && l.duMin ? l.du + " dias úteis (mínimo " + l.duMin + "; sem contar feriados)" : "—"], ["Licitantes", l.lic ? String(l.lic) : "—"], ["Impugnações", String(l.impug)], ["Recursos", String(l.rec)],
@@ -1097,7 +1107,8 @@ SOL.CT = function () {
   };
 };
 function detCT(ls, t) { return { titulo: t, cols: [{ t: "Contrato", k: "objeto" }, { t: "Fornecedor", k: "forn" }, { t: "Valor com aditivos", k: "total", n: 1, f: mil }, { t: "Medido", k: "med", n: 1, f: mil }, { t: "Pago", k: "pago", n: 1, f: mil }], linhas: ls, total: { total: soma(ls, "total"), med: soma(ls, "med"), pago: soma(ls, "pago") }, onRow: fichaCT }; }
-function fichaCT(c) { var lo = c.lic ? LICN[c.lic] : null; return { links: lo ? [{ t: "Abrir licitação " + lo.id, det: function () { return fichaLic(lo); } }] : [], ficha: true, titulo: c.objeto, pares: [["Contrato", c.id], ["Licitação de origem", lo ? lo.id + " · " + lo.mod : "Anterior a 2026"], ["Fornecedor (simulado)", c.forn], ["Secretaria", SECN[c.sec].nome], ["Valor inicial", real(c.ini)], ["Aditivos", real(c.adit) + " (" + pc(c.aditPct) + ")"], ["Valor com aditivos", real(c.total)], ["Medido", real(c.med)], ["Pago", real(c.pago)], ["A medir (saldo)", real(c.saldo)], ["Vencimento", fdata(c.fim) + (c.diasFim < 0 ? " (vencido)" : " (" + c.diasFim + " dias)")]], conta: "Valor com aditivos = inicial + aditivos. Saldo = valor com aditivos − medido. Pago ≤ medido." }; }
+function fichaCT(c) { var f = fichaCT0(c); f.sim = 1; return f; }
+function fichaCT0(c) { var lo = c.lic ? LICN[c.lic] : null; return { links: lo ? [{ t: "Abrir licitação " + lo.id, det: function () { return fichaLic(lo); } }] : [], ficha: true, titulo: c.objeto, pares: [["Contrato", c.id], ["Licitação de origem", lo ? lo.id + " · " + lo.mod : "Anterior a 2026"], ["Fornecedor (simulado)", c.forn], ["Secretaria", SECN[c.sec].nome], ["Valor inicial", real(c.ini)], ["Aditivos", real(c.adit) + " (" + pc(c.aditPct) + ")"], ["Valor com aditivos", real(c.total)], ["Medido", real(c.med)], ["Pago", real(c.pago)], ["A medir (saldo)", real(c.saldo)], ["Vencimento", fdata(c.fim) + (c.diasFim < 0 ? " (vencido)" : " (" + c.diasFim + " dias)")]], conta: "Valor com aditivos = inicial + aditivos. Saldo = valor com aditivos − medido. Pago ≤ medido." }; }
 SOL.OB = function () {
   var pref = veTodos("ob"), quem = pref ? "Obras" : minhaSec().nome;
   var par = OB.filter(function (o) { return o.sit === "Paralisada"; }), at = OB.filter(function (o) { return o.sit === "Atenção"; }), and = OB.filter(function (o) { return o.sit !== "Concluída"; });
@@ -1120,7 +1131,8 @@ SOL.OB = function () {
   };
 };
 function detOB(ls, t) { return { titulo: t, cols: [{ t: "Obra", k: "nome" }, { t: "Bairro", k: "bairro" }, { t: "Valor", k: "valor", n: 1, f: mil }, { t: "Pago", k: "pago", n: 1, f: mil }, { t: "% exec.", k: function (o) { return pc(o.fis, 0); }, n: 1 }], linhas: ls, total: { valor: soma(ls, "valor"), pago: soma(ls, "pago") }, onRow: fichaOB }; }
-function fichaOB(o) { return { ficha: true, titulo: o.nome, pares: [["Bairro", o.bairro], ["Valor contratado atualizado", real(o.valor)], ["Pago", real(o.pago)], ["% pago (financeiro)", pc(o.fin)], ["% executado (físico)", pc(o.fis, 0)], ["Última medição", fdata(o.ult) + " (" + o.semMed + " dias)"], ["Situação", o.sit]], conta: "% financeiro = pago ÷ valor contratado atualizado. Paralisada = sem medição há mais de 90 dias.", links: o.mapa ? [{ t: "Ver no mapa", mapa: "ob:" + o.id }] : [] }; }
+function fichaOB(o) { var f = fichaOB0(o); f.sim = 1; return f; }
+function fichaOB0(o) { return { ficha: true, titulo: o.nome, pares: [["Bairro", o.bairro], ["Valor contratado atualizado", real(o.valor)], ["Pago", real(o.pago)], ["% pago (financeiro)", pc(o.fin)], ["% executado (físico)", pc(o.fis, 0)], ["Última medição", fdata(o.ult) + " (" + o.semMed + " dias)"], ["Situação", o.sit]], conta: "% financeiro = pago ÷ valor contratado atualizado. Paralisada = sem medição há mais de 90 dias.", links: o.mapa ? [{ t: "Ver no mapa", mapa: "ob:" + o.id }] : [] }; }
 SOL.FS = function () {
   var maior = FS.slice().sort(function (a, b) { return b.faixas[3] - a.faixas[3]; })[0];
   return {
@@ -1204,7 +1216,7 @@ function orSec() {
 function fiSec() {
   var s = minhaSec(), cm = CT.filter(function (c) { return c.med > c.pago; });
   return {
-    sintese: { n: s.aPag > s.liq * .06 ? "warn" : "ok", t: "Até outubro a secretaria liquidou <b>" + mi(s.liq) + "</b> (" + pc(s.liq / s.atu * 100) + " da dotação) e pagou " + mi(s.pag) + ". Há <b>" + mi(s.aPag) + "</b> liquidados aguardando pagamento." },
+    sintese: { n: s.aPag > s.liq * .06 ? "warn" : "ok", t: "Até outubro a secretaria liquidou <b>" + mi(s.liq) + "</b> (" + pc(s.liq / s.atu * 100) + " da dotação, RREO) e pagou " + mi(s.pag) + " [simulado]. Há <b>" + mi(s.aPag) + "</b> liquidados aguardando pagamento [simulado]." },
     kpis: [
       { r: "Dotação atualizada", v: mi(s.atu), c: "inicial " + mi(s.ini) + " + sup. − anul.", n: "info", det: fichaSec(s) },
       { r: "Empenhado (reservado)", v: mi(s.emp), c: pc(s.emp / s.atu * 100) + " da dotação", n: "info", det: fichaSec(s) },
@@ -1428,6 +1440,7 @@ SOL.MP = function () {
   };
 };
 
+(function () { var lc = SOL.LC; SOL.LC = function () { var s = lc(); if (veTodos("lic")) s.extra = '<section class="box" style="margin-top:16px"><h3>Publicações reais da Prefeitura no PNCP</h3><p class="sub">Portal Nacional de Contratações Públicas, consulta em 09/12/2026. Os processos acima são simulados; estes são reais.</p>' + tabela([{ t: "Processo", k: "numero" }, { t: "Objeto", k: "objeto" }, { t: "Modalidade", k: "modalidade" }, { t: "Situação", k: "situacao" }, { t: "Valor estimado", k: function (p) { return p.valor_estimado ? mil(p.valor_estimado) : "—"; }, n: 1 }], PNCP_REAIS) + "</section>"; return s; }; })();
 var ATIVAS = ["PE", "MP", "OR", "LL", "FI", "GT", "LC", "CT", "OB", "FS", "ZU"];
 var NOME_CURTO = { FI: "Execução financeira", GT: "Arrecadação e tributos", MP: "Mapa: onde agir" };
 
@@ -1443,16 +1456,16 @@ var PRONTAS = {
       return { t: l.map(function (f) { return f.nome + ": " + nf(f.total) + " pedidos, " + nf(f.faixas[3]) + " há mais de 180 dias; oferta de " + nf(f.oferta) + "/mês (fila zera em " + Math.ceil(f.total / f.oferta) + " meses sem novos pedidos)"; }).join("\n") + "\nTotais de set/2026 (levantamento público); distribuição por tempo de espera e oferta: simuladas.", g: { tipo: "barras", f: nf, lw: 190, dados: l.map(function (f) { return { rotulo: f.nome, valor: f.total, det: detFSesp(f) }; }) } }; }),
     pr("Qual bairro de Patrocínio mais pede atenção hoje?", function () { var r = resumoBairros()[0]; return { t: r.b + ": " + qt(r.ven.length, "pedido de zeladoria vencido", "pedidos de zeladoria vencidos") + ", " + qt(r.par.length, "obra paralisada", "obras paralisadas") + " e " + qt(r.eq.length, "equipamento público", "equipamentos públicos") + ". Bairros e ruas reais; pedidos e obras simulados.", g: { tipo: "barras", f: nf, lw: 200, dados: resumoBairros().slice(0, 10).map(function (x) { return { rotulo: x.b, valor: x.ven.length }; }) } }; }),
     pr("Estamos cumprindo os limites legais?", function () { return { t: LIM.map(function (l) { return l.nome + ": " + pc(l.pct) + " (" + (l.tipo === "min" ? "mínimo " : "máximo ") + pc(l.limite, l.limite % 1 ? 1 : 0) + ")"; }).join("\n"), g: { tipo: "regua", dados: LIM.map(function (l) { return Object.assign({}, l, { det: detLim(l) }); }) } }; }),
-    pr("O que está atrasado e precisa da minha decisão?", function () { return { t: "1) Despesa com pessoal acima do alerta (" + pc(LIMN.pes.pct) + ").\n2) " + OB.filter(function (o) { return o.sit === "Paralisada"; }).length + " obras paralisadas.\n3) " + nf(ZAB.filter(function (z) { return z.venc; }).length) + " pedidos de zeladoria vencidos.\n4) " + LIC.filter(function (l) { return l.fi < 4 && l.dias > 30; }).length + " licitações paradas há mais de 30 dias.\n5) " + nf(FS_180) + " pessoas há mais de 180 dias na fila da saúde." }; })
+    pr("O que está atrasado e precisa da minha decisão?", function () { return { t: "1) Arrecadação em " + pc(RECT.arr / RECT.prevAte * 100) + " do previsto até outubro (RREO).\n2) " + OB.filter(function (o) { return o.sit === "Paralisada"; }).length + " obras paralisadas [simulado].\n3) " + nf(ZAB.filter(function (z) { return z.venc; }).length) + " pedidos de zeladoria vencidos [simulado].\n4) " + LIC.filter(function (l) { return l.fi < 4 && l.dias > 30; }).length + " licitações paradas há mais de 30 dias [simulado].\n5) " + nf(FS_180) + " pessoas há mais de 180 dias na fila da saúde [simulado]." }; })
   ],
   PE: [],
-  OR: [pr("Quanto ainda posso suplementar sem lei?", function () { return { t: "Ainda é possível suplementar " + mi(LIMITE_SUPLEMENTACAO - DESP.sup) + " por decreto. A LOA autoriza 20% (" + mi(LIMITE_SUPLEMENTACAO) + ") e já foram usados " + mi(DESP.sup) + "." }; }),
+  OR: [pr("Quanto ainda posso suplementar sem lei?", function () { return { t: "Ainda é possível suplementar " + mi(LIMITE_SUPLEMENTACAO - DESP.sup) + " por decreto. A LOA autoriza 20% (" + mi(LIMITE_SUPLEMENTACAO) + ") e já foram usados " + mi(DESP.sup) + ". [simulado: o percentual de autorização precisa ser conferido na LOA]" }; }),
        pr("Quanto o orçamento cresceu desde a aprovação?", function () { return { t: "A dotação passou de " + mi(DESP.ini) + " para " + mi(DESP.atu) + ": +" + mi(DESP.sup) + " em suplementações e −" + mi(DESP.anu) + " em anulações." }; })],
-  LL: [pr("Estamos perto do limite de pessoal?", function () { var p = LIMN.pes; return { t: "A despesa com pessoal está em " + pc(p.pct) + " da RCL: acima do alerta (48,6%) e abaixo do prudencial (51,3%). Restam " + mi(p.prudencial / 100 * RCL.valor - p.valor) + " até o prudencial.", g: { tipo: "barras", f: mi, lw: 200, dados: PESSOAL.slice().sort(function (a, b) { return b.valor - a.valor; }).map(function (x) { return { rotulo: x.nome, valor: x.valor, det: detParte(x.nome + ": pessoal", "Natureza da despesa com pessoal. As partes somam " + mi(x.valor) + ".", partes(x.valor, NAT_PES), x.valor) }; }) } }; }),
+  LL: [pr("Estamos perto do limite de pessoal?", function () { var p = LIMN.pes; return { t: "A despesa com pessoal está em " + pc(p.pct) + " da RCL (RGF do 2º quadrimestre/2026): " + (p.nivel === "ok" ? "abaixo do alerta (48,6%)" : "acima do alerta (48,6%)") + ". Restam " + mi(p.prudencial / 100 * p.base - p.valor) + " até o prudencial (51,3%). A divisão por secretaria no gráfico é estimada.", g: { tipo: "barras", f: mi, lw: 200, dados: PESSOAL.slice().sort(function (a, b) { return b.valor - a.valor; }).map(function (x) { return { rotulo: x.nome, valor: x.valor, det: detParte(x.nome + ": pessoal", "Natureza da despesa com pessoal. As partes somam " + mi(x.valor) + ".", partes(x.valor, NAT_PES), x.valor) }; }) } }; }),
        pr("Vamos fechar o ano aplicando 25% em educação?", function () { return { t: "Até outubro a aplicação está em " + pc(LIMN.edu.pct) + ", acima do mínimo de 25%. Mantido o ritmo, o município fecha o ano cumprindo o mínimo." }; })],
   FI: [pr("Quanto falta pagar de despesa já liquidada?", function () { return { t: mi(DESP.aPag) + " estão liquidados e aguardando pagamento.", g: { tipo: "barras", f: mi, lw: 210, dados: SEC.slice().sort(function (a, b) { return b.aPag - a.aPag; }).slice(0, 6).map(function (s) { return { rotulo: s.nome, valor: s.aPag, det: fichaSec(s) }; }) } }; }),
        pr("Qual secretaria executou menos do orçamento?", function () { var l = SEC.filter(function (s) { return s.id !== "ENC"; }).map(function (s) { return { rotulo: s.nome, valor: r2(s.liq / s.atu * 100) }; }).sort(function (a, b) { return a.valor - b.valor; }); return { t: l[0].rotulo + " liquidou " + pc(l[0].valor) + " da dotação atualizada, a menor execução.", g: { tipo: "barras", f: function (v) { return pc(v); }, lw: 210, dados: l } }; })],
-  GT: [pr("A arrecadação do IPTU está abaixo do previsto?", function () { var r = RECN.IPTU; return { t: "Sim. Até outubro o IPTU arrecadou " + mi(r.arr) + " de " + mi(r.prevAte) + " previstos (" + pc(r.arr / r.prevAte * 100) + "): faltam " + mi(r.prevAte - r.arr) + ".", g: { tipo: "colunas", f: mi, rotulos: MES.slice(0, NMES), series: [{ nome: "Arrecadado", cor: "var(--accent)", valores: r.arrMes }, { nome: "Previsto", cor: "var(--muted)", tipo: "lin", valores: r.prevMes }] } }; }),
+  GT: [pr("Como está a arrecadação do IPTU?", function () { var r = RECN.IPTU; return { t: "De janeiro a outubro o IPTU arrecadou " + mi(r.arr) + " (RREO, Anexo 3), com pico em abril (" + mi(r.arrMes[3]) + ", cota única). A previsão por imposto não é publicada no RREO; a estimativa para o período é " + mi(r.prevAte) + ".", g: { tipo: "colunas", f: mi, rotulos: MES.slice(0, NMES), series: [{ nome: "Arrecadado", cor: "var(--accent)", valores: r.arrMes }, { nome: "Previsto", cor: "var(--muted)", tipo: "lin", valores: r.prevMes }] } }; }),
        pr("Quais receitas estão acima do previsto?", function () { var l = REC.filter(function (r) { return r.arr > r.prevAte; }); return { t: l.map(function (r) { return r.nome + ": +" + mi(r.arr - r.prevAte); }).join("\n") }; })],
   LC: [pr("Quanto economizamos nas licitações do ano?", function () { return { t: LIC_HOM.length ? "Em " + qt(LIC_HOM.length, "contratação homologada", "contratações homologadas") + ", a economia foi de " + mil(ECON) + " (" + pc(ECON / EST_HOM * 100) + " abaixo do estimado)." : "Nenhuma contratação foi homologada ainda.", g: LIC_HOM.length ? { tipo: "barras", f: mil, lw: 230, dados: LIC_HOM.slice().sort(function (a, b) { return (b.est - b.contr) - (a.est - a.contr); }).slice(0, 8).map(function (l) { return { rotulo: l.objeto, valor: l.est - l.contr, det: fichaLic(l) }; }) } : null }; }),
        pr("Quais pontos de atenção existem nas licitações?", function () { var AL = todosAlertas().filter(function (x) { return x.a.nivel !== "info"; }), tipos = {}; AL.forEach(function (x) { tipos[x.a.tipo] = (tipos[x.a.tipo] || []).concat([x]); });
@@ -1467,7 +1480,7 @@ var PRONTAS = {
        pr("Quanto arrecadamos com leilão de bens?", function () { var ls = LIC.filter(function (l) { return l.receita && l.contr; }); return { t: ls.length ? ls.map(function (l) { return l.objeto + ": arrematado por " + mil(l.contr) + ", " + pc((l.contr / l.est - 1) * 100) + " acima da avaliação de " + mil(l.est) + "."; }).join("\n") : "Não há leilão nesta base." }; })],
   CT: [pr("Quais contratos vencem nos próximos 60 dias?", function () { var v = CT.filter(function (c) { return c.diasFim >= 0 && c.diasFim <= 60; }); return { t: v.map(function (c) { return c.objeto + ": vence em " + fdata(c.fim); }).join("\n") }; }),
        pr("Há aditivo acima do limite legal?", function () { var a = CT.filter(function (c) { return c.aditPct > 25; }); return { t: a.length ? a.map(function (c) { return c.objeto + ": aditivo de " + pc(c.aditPct) + " (limite de 25%)."; }).join("\n") : "Não há aditivos acima de 25%." }; })],
-  OB: [pr("Quais obras estão paralisadas e há quanto tempo?", function () { return { t: OB.filter(function (o) { return o.sit === "Paralisada"; }).map(function (o) { return o.nome + ": " + o.semMed + " dias sem medição, " + pc(o.fis, 0) + " executada."; }).join("\n") }; }),
+  OB: [pr("Quais obras estão paralisadas e há quanto tempo?", function () { return { t: OB.filter(function (o) { return o.sit === "Paralisada"; }).map(function (o) { return o.nome + ": " + o.semMed + " dias sem medição, " + pc(o.fis, 0) + " executada."; }).join("\n") + " [simulado]" }; }),
        pr("Onde o pagamento está à frente da obra?", function () { var a = OB.filter(function (o) { return o.sit === "Atenção"; }); return { t: a.length ? a.map(function (o) { return o.nome + ": " + pc(o.fin, 0) + " pago × " + pc(o.fis, 0) + " executado."; }).join("\n") : "Nenhuma obra com pagamento à frente da execução." }; })],
   FS: [pr("Qual especialidade tem a maior espera?", function () { var l = FS.slice().sort(function (a, b) { return b.faixas[3] - a.faixas[3]; }); return { t: l[0].nome + " tem " + nf(l[0].faixas[3]) + " pessoas esperando há mais de 180 dias.", g: { tipo: "barras", f: nf, lw: 190, dados: l.map(function (f) { return { rotulo: f.nome, valor: f.faixas[3], det: detFSesp(f) }; }) } }; }),
        pr("Quantas vagas perdemos por falta do paciente?", function () { return { t: nf(FS_FALTAS) + " vagas em outubro (" + pc(FS_FALTAS / FS_OFERTA * 100) + " da oferta). Confirmar a consulta por WhatsApp 48 h antes reduz as faltas." }; })],
@@ -1504,10 +1517,14 @@ var PRONTAS_SEC = {
   ZU: [pr("Qual tipo de pedido mais passou do prazo?", function () { var l = ZTIP.map(function (t) { return { rotulo: t[0], valor: ZAB.filter(function (z) { return z.tipo === t[0] && z.venc; }).length }; }).filter(function (x) { return ZEL.some(function (z) { return z.tipo === x.rotulo; }); }).sort(function (a, b) { return b.valor - a.valor; }); return { t: l[0].rotulo + ": " + qt(l[0].valor, "pedido vencido", "pedidos vencidos") + ".", g: { tipo: "barras", f: nf, lw: 170, dados: l } }; }),
        pr("Qual bairro tem mais pedidos vencidos?", function () { var l = ZBAI.map(function (b) { return { rotulo: b, valor: ZAB.filter(function (z) { return z.bairro === b && z.venc; }).length }; }).sort(function (a, b) { return b.valor - a.valor; }); return { t: l[0].rotulo + " tem " + qt(l[0].valor, "pedido vencido", "pedidos vencidos") + ".", g: { tipo: "barras", f: nf, lw: 170, dados: l } }; })]
 };
-function prontasDe(sig) {
+function prontasDe(sig) { var ls = prontasDe0(sig); if (SIMSOL[sig] !== "simulado") return ls;
+  return ls.map(function (p) { return pr(p.q, function () { var r = p.a(); return Object.assign({}, r, { t: (r.t || "Nada a apontar nesta base.") + " [simulado]" }); }); }); }
+(function () { var fq = PRONTAS.geral.filter(function (p) { return /fila de resson/.test(p.q); });
+  ["FS"].forEach(function (k) { PRONTAS[k] = (PRONTAS[k] || []).concat(fq); if (PRONTAS_SEC[k]) PRONTAS_SEC[k] = PRONTAS_SEC[k].concat(fq); }); })();
+function prontasDe0(sig) {
   if (sig === "geral") return ehPref() ? PRONTAS.geral : PRONTAS_SEC.geral;
   var dom = { OR: "orc", FI: "orc", LL: "lim" }[sig];
-  if (!veTodos("lim") && sig === "LL") return LIM.map(function (l) { return pr("Como está o índice: " + l.nome + "?", function () { return { t: l.nome + ": " + pc(l.pct) + " (" + (l.tipo === "min" ? "mínimo " : "máximo ") + pc(l.limite, l.limite % 1 ? 1 : 0) + "). Situação: " + NIVEL_TXT[l.nivel].toLowerCase() + ". Cálculo: " + mi(l.valor) + " ÷ " + mi(l.base) + ".", g: { tipo: "regua", dados: [Object.assign({}, l, { det: detLim(l) })] } }; }); });
+  if (!veTodos("lim") && sig === "LL") return LIM.map(function (l) { return pr("Como está o índice: " + l.nome + "?", function () { return { t: l.nome + ": " + pc(l.pct) + " (" + (l.tipo === "min" ? "mínimo " : "máximo ") + pc(l.limite, l.limite % 1 ? 1 : 0) + "). Situação: " + NIVEL_TXT[l.nivel].toLowerCase() + ". Cálculo: " + mi(l.valor) + " ÷ " + mi(l.base) + "." + (l.sim ? " [simulado]" : ""), g: { tipo: "regua", dados: [Object.assign({}, l, { det: detLim(l) })] } }; }); });
   if (!ehPref() && !(dom && veTodos(dom)) && PRONTAS_SEC[sig]) return PRONTAS_SEC[sig];
   return PRONTAS[sig] || [];
 }
@@ -1515,11 +1532,11 @@ function prontasDe(sig) {
 /* ======================= RESUMO DA BASE PARA A IA ======================= */
 function baseIA() {
   return {
-    municipio: MUN.nome + "-" + MUN.uf + ", " + nf(MUN.hab) + " habitantes (" + MUN.habFonte + "). Prefeito: " + MUN.prefeito, sobre_os_dados: "REAIS: prefeito, estrutura de secretarias, nomes e endereços das unidades, bairros, ruas, população. SIMULADOS: valores de orçamento e receitas, licitações, contratos, obras, pedidos de zeladoria, indicadores das unidades, filas por tempo de espera (os totais de ressonância 1.459, densitometria 573 e tomografia 200 são de set/2026). Fontes: " + FONTES_REAIS, perfil: ehPref() ? "Prefeito " + MUN.prefeito + ": todo o município" : nomeSec(PERFIL) + (ehTransv() ? ": por atribuição, leitura de " + temasTransv().join(", ") + " de todas as secretarias; demais temas só da própria" : ": somente dados desta secretaria"), posicao: POS_TXT, unidade_valores: "reais",
+    municipio: MUN.nome + "-" + MUN.uf + ", " + nf(MUN.hab) + " habitantes (" + MUN.habFonte + "). Prefeito: " + MUN.prefeito, sobre_os_dados: "REAIS (fontes oficiais): prefeito, estrutura de secretarias, unidades e endereços, bairros, ruas, população; LOA 2026 (R$ 840,4 mi), dotação atualizada, empenhado e liquidado por função até outubro (RREO 5º bimestre/2026); receitas previstas e arrecadadas por grupo e IPTU/ISS/ITBI/IRRF mês a mês (RREO); RCL, despesa com pessoal (40,69% da RCL) e dívida (RGF 2º quadrimestre/2026); publicações reais no PNCP (pncp_publicacoes_reais); totais das filas de ressonância 1.459, densitometria 573 e tomografia 200 (set/2026). ESTIMADOS: divisão das funções Administração e Urbanismo entre secretarias, pessoal por secretaria, previsão mensal e por imposto. SIMULADOS: valor pago, percentuais de saúde, educação e FUNDEB, composição da dívida, licitações e contratos da tabela principal, obras, pedidos de zeladoria, indicadores das unidades, filas por tempo de espera. Ao citar um número estimado ou simulado, diga isso entre parênteses. Fontes: " + FONTES_REAIS, perfil: ehPref() ? "Prefeito " + MUN.prefeito + ": todo o município" : nomeSec(PERFIL) + (ehTransv() ? ": por atribuição, leitura de " + temasTransv().join(", ") + " de todas as secretarias; demais temas só da própria" : ": somente dados desta secretaria"), posicao: POS_TXT, unidade_valores: "reais",
     despesa_por_secretaria: SEC.map(function (s) { return { secretaria: s.nome, dotacao_inicial: s.ini, suplementacoes: s.sup, anulacoes: s.anu, dotacao_atualizada: s.atu, empenhado: s.emp, liquidado: s.liq, pago: s.pag, liquidado_a_pagar: s.aPag, liquidado_por_mes_jan_out: s.liqMes }; }),
     despesa_total: DESP, limite_suplementacao_loa: veTodos("orc") ? LIMITE_SUPLEMENTACAO : undefined,
     receitas: (ehPref() || PERFIL === "FIN" ? REC : []).map(function (r) { return { receita: r.nome, previsto_anual: r.prev, previsto_ate_out: r.prevAte, arrecadado_ate_out: r.arr, arrecadado_por_mes_jan_out: r.arrMes, previsto_por_mes_jan_out: r.prevMes }; }),
-    rcl_12_meses: LIM.length ? RCL : undefined, limites_legais: LIM.map(function (l) { return { limite: l.nome, valor: l.valor, base: l.base, base_nome: l.baseNome, percentual: l.pct, limite_legal: l.limite, tipo: l.tipo, alerta: l.alerta, prudencial: l.prudencial, lei: l.lei }; }),
+    rcl_12_meses: LIM.length ? RCL : undefined, rcl_rgf_2o_quadrimestre: LIM.length ? RCL_RGF : undefined, pncp_publicacoes_reais: veTodos("lic") ? PNCP_REAIS : undefined, limites_legais: LIM.map(function (l) { return { limite: l.nome, valor: l.valor, base: l.base, base_nome: l.baseNome, percentual: l.pct, limite_legal: l.limite, tipo: l.tipo, alerta: l.alerta, prudencial: l.prudencial, lei: l.lei }; }),
     pessoal_12_meses_por_secretaria: PESSOAL,
     licitacoes: LIC.map(function (l) { var fd = function (d) { return d ? fdata(d) : null; }; return { processo: l.id, objeto: l.objeto, tipo_de_objeto: l.cat, secretaria: SECN[l.sec].nome, modalidade: l.mod, criterio: l.crit, registro_de_precos: l.srp, participacao_me_epp: l.mepp, fase: l.fase, dias_na_fase: l.dias, abertura: fd(l.ab), edital: fd(l.pub), sessao: fd(l.ses), homologacao: fd(l.hom), dias_ate_homologar: l.tempoHom, prazo_edital_dias_uteis: l.du, prazo_minimo_dias_uteis: l.duMin, licitantes: l.lic, impugnacoes: l.impug, recursos: l.rec, estimado: l.est, referencia_mercado: l.ref || null, contratado_ou_arrematado: l.contr, venda_de_bens: l.receita, vencedor: l.forn || null, contrato: l.ct || null, observacao: l.obs || null, pontos_de_atencao: l.alertas.map(function (a) { return a.tipo + ": " + a.txt + " (" + a.lei + ")"; }) }; }),
     limites_dispensa_por_valor: { obras_e_engenharia: LIM_DISP.obras, demais: LIM_DISP.outros, observacao: "valores de 2025 (Decreto 12.343/2024)" },
@@ -1623,13 +1640,13 @@ function renderInicio() {
   atual = "inicio"; var pref = ehPref();
   crumb("<b>" + (pref ? "Visão do prefeito " + esc(MUN.prefeitoCurto) : "Visão da secretaria") + "</b>");
   var hora = new Date().getHours(), saud = hora < 12 ? "Bom dia" : hora < 18 ? "Boa tarde" : "Boa noite";
-  var h = '<section class="hello"><h1>' + saud + (pref ? ", prefeito " + esc(MUN.prefeitoCurto) : "") + ".</h1><p>" + (pref ? "Prefeitura Municipal de " + MUN.nome + "-MG · " + nf(MUN.hab) + " habitantes (" + MUN.habFonte + ") · situação em " + POS_TXT + ". Toque em qualquer linha para abrir a solução. <small class=\"fonte-real\">Estrutura, unidades e mapa: dados reais e públicos. Valores, processos e chamados: simulados para demonstração.</small>"
+  var h = '<section class="hello"><h1>' + saud + (pref ? ", prefeito " + esc(MUN.prefeitoCurto) : "") + ".</h1><p>" + (pref ? "Prefeitura Municipal de " + MUN.nome + "-MG · " + nf(MUN.hab) + " habitantes (" + MUN.habFonte + ") · situação em " + POS_TXT + ". Toque em qualquer linha para abrir a solução. <small class=\"fonte-real\">Estrutura, unidades, mapa, orçamento, receitas, pessoal e dívida: dados reais e públicos (SICONFI). Processos, obras e chamados: simulados, marcados com <span class=\"sim\">simulado</span>.</small>"
     : esc(nomeSec(PERFIL)) + " · situação em " + POS_TXT + ". " + (ehTransv() ? "Por atribuição, você tem leitura de <b>" + esc(temasTransv().join(", ")) + "</b> de todas as secretarias. Decidir e despachar sobre cada processo continua com a secretaria dona." : "Você vê somente as soluções e os dados desta secretaria.")) + "</p>";
   if (pref) h += '<div class="perfis"><span>Ver como secretário(a):</span>' + PERFIS.map(function (pf) { return '<button data-perfil="' + pf + '">' + esc(SECN[pf].nome) + "</button>"; }).join("") + "</div>";
   else h += '<div class="perfis"><button data-perfil="PREF">‹ Voltar à visão do prefeito</button></div>';
   h += "</section>";
   var ativas = ATIVAS.filter(aderente);
-  h += '<div class="brief">' + ativas.map(function (sig) { var s = SOL[sig](); return '<button class="lv-' + s.sintese.n + '" data-go="' + sig + '"><i></i><span>' + s.sintese.t + "</span><em>" + esc(nome(sig)) + " ›</em></button>"; }).join("") + "</div>";
+  h += '<div class="brief">' + ativas.map(function (sig) { var s = SOL[sig](); return '<button class="lv-' + s.sintese.n + '" data-go="' + sig + '"><i></i><span>' + s.sintese.t + (SIMSOL[sig] ? " [" + SIMSOL[sig] + "]" : "") + "</span><em>" + esc(nome(sig)) + " ›</em></button>"; }).join("") + "</div>";
   var eixos = []; CATALOGO.forEach(function (c) { if (eixos.indexOf(c.eixo) < 0) eixos.push(c.eixo); });
   eixos.forEach(function (e) {
     var cs = CATALOGO.filter(function (c) { return c.eixo === e && aderente(c.sigla); }); if (!cs.length) return;
@@ -1641,10 +1658,14 @@ function renderInicio() {
     });
     h += "</div>";
   });
-  view.innerHTML = h + notaHtml(); renderSide(); window.scrollTo(0, 0);
+  view.innerHTML = simTag(h + notaHtml()); renderSide(); window.scrollTo(0, 0);
   view.querySelectorAll("[data-perfil]").forEach(function (b) { b.onclick = function () { trocarPerfil(b.dataset.perfil); }; });
 }
 
+/* selo cinza ao lado de dados simulados: o texto marca com [simulado] / [estimado] */
+var SIMSOL = { LC: "simulado", CT: "simulado", OB: "simulado", ZU: "simulado", FS: "parcialmente simulado", MP: "parcialmente simulado" };
+function simTag(h) { return String(h).replace(/="[^"]*"/g, function (m) { return m.replace(/ ?\[(simulado|estimado|previsão estimada|previsão mensal estimada|parcialmente simulado)\]/g, " ($1)"); })
+  .replace(/ ?\[(simulado|estimado|previsão estimada|previsão mensal estimada|parcialmente simulado)\]/g, function (m, t) { return ' <span class="sim">' + t + "</span>"; }); }
 function renderSol(sig) {
   var c = cat(sig); atual = sig;
   crumb(esc(c.eixo) + " › <b>" + esc(nome(sig)) + "</b>");
@@ -1658,15 +1679,15 @@ function renderSol(sig) {
   }
   CH = [];
   var s = SOL[sig]();
-  var h = '<div class="q-eye">' + esc(c.sigla) + " · " + esc(nome(sig)) + '</div><h1 class="q">' + esc(c.pergunta) + "</h1>";
+  var h = '<div class="q-eye">' + esc(c.sigla) + " · " + esc(nome(sig)) + '</div><h1 class="q">' + esc(c.pergunta) + (SIMSOL[sig] ? " [" + SIMSOL[sig] + "]" : "") + "</h1>";
   h += '<div class="answer lv-' + s.sintese.n + '"><div class="sem" aria-label="' + NIVEL_TXT[s.sintese.n] + '">' + { ok: "✓", warn: "!", bad: "!", info: "i" }[s.sintese.n] + "</div><p>" + s.sintese.t + "</p></div>";
   h += '<div class="kpis">' + s.kpis.map(function (k, i) { return '<button class="kpi lv-' + k.n + '" data-kpi="' + i + '"><span class="tag" aria-hidden="true"></span><small>' + esc(k.r) + "</small><strong" + (k.txt ? ' class="kpi-txt"' : "") + ">" + esc(k.v) + "</strong><span>" + esc(k.c) + '</span><span class="go">' + (k.go ? "Abrir " + esc(nome(k.go)) + " ›" : "Ver detalhamento ›") + "</span></button>"; }).join("") + "</div>";
   var REC = s.recortes, recDim = REC ? REC.dims[0].id : null, recMet = "qtd";
   h += s.mapa ? '<section class="box" style="margin-top:18px"><h3>' + esc(s.graficoT) + '</h3><p class="sub">' + esc(s.graficoS) + "</p>" + s.mapa.html() + '</section><div class="grid2 mapa-acoes">' : '<div class="grid2"><section class="box"><h3>' + esc(s.graficoT) + '</h3><p class="sub">' + esc(s.graficoS) + "</p>" + (REC ? '<div class="rec-bar" role="group" aria-label="Recorte">' + REC.dims.map(function (d) { return '<button class="mini' + (d.id === recDim ? " on" : "") + '" data-rdim="' + d.id + '">' + esc(d.nome) + "</button>"; }).join("") + '</div><div class="rec-bar rec-met" role="group" aria-label="Medida">' + REC.mets.map(function (m) { return '<button class="mini' + (m.id === recMet ? " on" : "") + '" data-rmet="' + m.id + '">' + esc(m.nome) + "</button>"; }).join("") + '</div><div id="recArea">' + grafico(REC.desenha(recDim, recMet)) + "</div>" : grafico(s.grafico)) + "</section>";
   h += '<section class="box"><h3>O que fazer agora</h3><p class="sub">Providências sugeridas a partir dos números</p><ul class="todo">' + (s.acoes.length ? "" : '<li><i>✓</i><div><b>Nenhuma providência urgente.</b></div></li>') + s.acoes.map(function (a, i) { return '<li><i>' + (i + 1) + "</i><div><b>" + esc(a.t) + "</b><small>Responsável: " + esc(a.r) + " · prazo: " + esc(a.p) + '</small><div class="acts"><button class="mini" data-desp="' + i + '">Despachar</button><button class="mini" data-perg="' + esc(a.t) + '">Perguntar à IA</button></div></div></li>'; }).join("") + "</ul></section></div>";
   h += '<section class="box" style="margin-top:16px"><h3>' + esc(s.exc.t) + '</h3><p class="sub">Toque numa linha para abrir</p>' + tabela(s.exc.cols, s.exc.linhas, null, s.exc.onRow) + "</section>";
-  h += '<div class="foot"><span><b>Fonte:</b> ' + esc(s.fonte) + "</span><span><b>Base legal:</b> " + esc(s.lei) + "</span><span><b>Posição:</b> " + POS_TXT + " · estrutura e locais reais; valores e processos simulados</span>" + (ehPref() ? "" : "<span><b>Perfil:</b> " + esc(nomeSec(PERFIL)) + "</span>") + "</div>" + notaHtml();
-  view.innerHTML = h; renderSide(); window.scrollTo(0, 0);
+  h += (s.extra || "") + '<div class="foot"><span><b>Fonte:</b> ' + esc(s.fonte) + "</span><span><b>Base legal:</b> " + esc(s.lei) + "</span><span><b>Posição:</b> " + POS_TXT + " · dados marcados com <span class=\"sim\">simulado</span> não têm fonte oficial</span>" + (ehPref() ? "" : "<span><b>Perfil:</b> " + esc(nomeSec(PERFIL)) + "</span>") + "</div>" + notaHtml();
+  view.innerHTML = simTag(h); renderSide(); window.scrollTo(0, 0);
   var S = s;
   if (s.mapa) s.mapa.bind(view);
   view.querySelectorAll("[data-kpi]").forEach(function (b) { b.onclick = function () { var k = S.kpis[+b.dataset.kpi]; if (k.go) go(k.go); else if (k.det) abrir(k.det); else toast("Sem detalhamento para este número."); }; });
@@ -1685,7 +1706,7 @@ function renderSol(sig) {
 var pilha = [];
 function voltarDet() { pilha.pop(); var topo = pilha[pilha.length - 1]; if (topo && topo.volta) { var f = topo.volta; pilha = []; f(); } else if (pilha.length) desenhaDet(); else fecharTudo(); }
 function abrir(det) { if (!det) return; pilha.push(det); desenhaDet(); }
-function fecharTudo() { fecharAmplia(); pilha = []; layer.innerHTML = ""; document.body.style.overflow = ""; }
+function fecharTudo() { if (document.body.classList.contains("falando")) pararFala(); fecharAmplia(); pilha = []; layer.innerHTML = ""; document.body.style.overflow = ""; }
 function desenhaDet() {
   var d = pilha[pilha.length - 1]; document.body.style.overflow = "hidden";
   var path = pilha.length > 1 ? '<div class="path"><button id="volta">‹ ' + esc(pilha[pilha.length - 2].titulo) + "</button></div>" : '<div class="path">' + esc(nome(atual) || "Detalhamento") + "</div>";
@@ -1696,7 +1717,7 @@ function desenhaDet() {
   var ehEquip = d.ficha && d.pares && d.pares[0] && d.pares[0][0] === "Equipamento";
   if (d.ficha && !d.semDespachar) corpo += localHtml(d) + (ehEquip ? "" : autosHtml(d) + dspProcHtml(d) + tramHtml(d));
   if (d.desp) corpo += fluxoHtml(d.desp);
-  layer.innerHTML = '<div class="scrim" id="scrim"></div><aside class="drawer" role="dialog" aria-modal="true" aria-label="' + esc(d.titulo) + '"><header><div>' + path + "<h2>" + esc(d.titulo) + '</h2></div><button class="x" id="dX" aria-label="Fechar">×</button></header><div class="body">' + corpo + "</div></aside>";
+  layer.innerHTML = simTag('<div class="scrim" id="scrim"></div><aside class="drawer" role="dialog" aria-modal="true" aria-label="' + esc(d.titulo) + '"><header><div>' + path + "<h2>" + esc(d.titulo) + (d.sim && !/\[simulado\]/.test(d.titulo) ? " [simulado]" : "") + '</h2></div><button class="x" id="dX" aria-label="Fechar">×</button></header><div class="body">' + corpo + "</div></aside>");
   document.getElementById("scrim").onclick = fecharTudo; document.getElementById("dX").onclick = fecharTudo;
   var v = document.getElementById("volta"); if (v) v.onclick = voltarDet;
   layer.querySelectorAll("tr.click").forEach(function (tr) { tr.onclick = function () { abrir(d.onRow(d.linhas[+tr.dataset.i])); }; tr.onkeydown = function (ev) { if (ev.key === "Enter") tr.onclick(); }; });
@@ -1751,7 +1772,8 @@ function procsEq(e) {
     var h = hashS(e.id + x[0]), num = "2026/" + String(1000 + h % 9000) + "-" + String(h % 97).padStart(2, "0"), sit = SIT_P[h % SIT_P.length], ab = fdata(new Date(2026, 1 + h % 8, 1 + (h >> 5) % 27));
     return { tipo: "Processo", num: num, assunto: x[0], sit: sit, sec: e.sec, det: function () { return { ficha: true, titulo: x[0] + " · " + e.nome, pares: [["Processo", num], ["Assunto", x[0]], ["Classe", x[1]], ["Equipamento", e.id], ["Local", e.nome], ["Secretaria", nomeSec(e.sec)], ["Bairro", e.bairro], ["Aberto em", ab], ["Situação", sit]] }; } }; });
 }
-function fichaPedidoZ(z) { return { ficha: true, titulo: "Pedido " + z.id + " · " + z.tipo, pares: [["Pedido", z.id], ["Tipo", z.tipo], ["Rua", z.rua], ["Bairro", z.bairro], ["Aberto em", fdata(z.ab)], ["Prazo padrão", z.prazo + " dias"], ["Situação", z.concl ? "Concluído em " + fdata(z.concl) : "Aberto há " + dias(z.ab, POS) + " dias"]] }; }
+function fichaPedidoZ(z) { var f = fichaPedidoZ0(z); f.sim = 1; return f; }
+function fichaPedidoZ0(z) { return { ficha: true, titulo: "Pedido " + z.id + " · " + z.tipo, pares: [["Pedido", z.id], ["Tipo", z.tipo], ["Rua", z.rua], ["Bairro", z.bairro], ["Aberto em", fdata(z.ab)], ["Prazo padrão", z.prazo + " dias"], ["Situação", z.concl ? "Concluído em " + fdata(z.concl) : "Aberto há " + dias(z.ab, POS) + " dias"]] }; }
 function procsLocal(d, L) {
   var ls = [], vistos = {}, add = function (x) { var k = x.num + "|" + x.assunto; if (!vistos[k] && x.assunto + "" !== "" && x.titulo !== d.titulo) { vistos[k] = 1; ls.push(x); } };
   var perto = function (x, y) { return Math.abs(x - L.x) <= 35 && Math.abs(y - L.y) <= 35; };
@@ -2073,7 +2095,8 @@ function tipoDe(t) { var x = semAcento(t || "");
 function destinos() { return ehPref() ? PERFIS.filter(function (id) { return !ORGAOS[id]; }).map(function (id) { return [id, nomeSec(id)]; }).concat(Object.keys(ORGAOS).map(function (k) { return [k, ORGAOS[k]]; }))
   : EQUIPES.map(function (e) { return ["EQ:" + e, e + " · " + nomeSec(PERFIL)]; }); }
 function destDe(r) { if (!ehPref()) return "EQ:" + EQUIPES[0]; var x = semAcento(r || "");
-  var M = [["procuradoria", "PGM"], ["controle interno", "CGM"], ["controladoria", "CGM"], ["gabinete", "GAB"], ["obras", "OBR"], ["administracao", "ADM"], ["financas", "FIN"], ["saude", "SAU"], ["educacao", "EDU"], ["assistencia", "ASS"], ["seguranca", "SEG"], ["meio ambiente", "MAM"], ["cultura", "CUL"], ["compras", "ADM"], ["planejamento", "FIN"], ["omnichannel", "ADM"]];
+  var M = [["procuradoria", "PGM"], ["controle interno", "CGM"], ["controladoria", "CGM"], ["gabinete", "GAB"], ["obras", "OBR"], ["administracao", "ADM"], ["financas", "FIN"], ["saude", "SAU"], ["educacao", "EDU"], ["assistencia", "ASS"], ["seguranca", "SEG"], ["meio ambiente", "MAM"], ["cultura", "CUL"], ["urbanismo", "URB"], ["agricultura", "AGR"], ["esporte", "ESP"], ["comunicacao", "COM"], ["licitac", "CPL"], ["compras", "CPL"], ["recursos humanos", "PLA"], ["planejamento", "PLA"], ["semdes", "SEG"], ["mobilidade", "SEG"], ["defesa social", "SEG"], ["iluminacao", "OBR"], ["zeladoria", "OBR"], ["obra", "OBR"], ["ressonancia", "SAU"], ["tomografia", "SAU"], ["densitometria", "SAU"], ["ubs", "SAU"], ["exame", "SAU"], ["escola", "EDU"], ["creche", "EDU"], ["fundeb", "EDU"], ["cras", "ASS"], ["iptu", "FIN"], ["arrecada", "FIN"], ["pessoal", "PLA"], ["licitac", "CPL"], ["contrato", "CPL"], ["omnichannel", "ADM"]];
+  var best = null, bn = 0; M.forEach(function (m) { var n = x.split(m[0]).length - 1; if (n > bn) { bn = n; best = m[1]; } }); if (best && destinos().some(function (d) { return d[0] === best; })) return best;
   for (var i = 0; i < M.length; i++) if (x.indexOf(M[i][0]) >= 0) return M[i][1]; return "GAB"; }
 function nomeDest(id) { var d = destinos().filter(function (x) { return x[0] === id; })[0]; return d ? d[1] : id; }
 function rascunho(tipo, providencia, contexto, destNome, prazo, lei) {
@@ -2209,14 +2232,16 @@ if (window.claude && window.claude.use) {
       .then(function (st) { IA.motivo = st === "denied" ? "recusada" : "indisponivel"; iaStatus(); }, function () { IA.motivo = "indisponivel"; iaStatus(); }); });
   window.claude.use("dictation").then(function (d) { IA.dict = d; });
   window.claude.use("tts").then(function (t) { IA.tts = t;
-    if (t && t.onState) t.onState(function (s) { var pb = document.getElementById("pararB"); var fala = !!(s && (s.state === "speaking" || s.state === "paused")); document.body.classList.toggle("falando", fala); if (pb) pb.hidden = !fala; }); });
+    if (t && t.onState) t.onState(function (s) { falandoUI(!!(s && (s.state === "speaking" || s.state === "paused"))); }); });
   window.claude.use("assets").then(function (a) { AST.api = a; });
   window.claude.use("downloads").then(function (x) { AST.dl = x; });
   window.claude.use("db").then(function (d) { if (d) { MP.db = d; DSP.db = d; TRM.db = d; mpCarregar(); mpRedesenha(); dspCarregar(); trmCarregar(); } });
 }
 iaPonto();
 document.getElementById("iaPt").onclick = function () { abrirIA("livre"); };
-document.getElementById("pararB").onclick = function () { this.hidden = true; document.body.classList.remove("falando"); if (IA.tts) { try { IA.tts.stop(); } catch (x) {} } };
+function falandoUI(on) { var pb = document.getElementById("pararB"), pf = document.getElementById("pararFala"); document.body.classList.toggle("falando", on); if (pb) pb.hidden = !on; if (pf) pf.hidden = !on; }
+function pararFala() { if (IA.tts) { try { IA.tts.stop(); } catch (x) {} } try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (x) {} falandoUI(false); }
+document.getElementById("pararB").onclick = pararFala;
 function abrirDeIA(det) {
   if (!det) return;
   var u = IA.ultima, aba = IA.aba;
@@ -2226,7 +2251,7 @@ function abrirIA(aba, pre) {
   pilha = [];
   IA.aba = aba || "prontas"; document.body.style.overflow = "hidden";
   var sig = ATIVAS.indexOf(atual) >= 0 ? atual : "geral";
-  layer.innerHTML = '<div class="scrim" id="scrim"></div><aside class="drawer" role="dialog" aria-modal="true" aria-label="Assessor IA"><header><div><div class="path">Assessor IA · base de demonstração de ' + MUN.nome + '-MG</div><h2>Pergunte ao Gestor</h2></div><button class="x" id="dX" aria-label="Fechar">×</button></header>' +
+  layer.innerHTML = '<div class="scrim" id="scrim"></div><aside class="drawer" role="dialog" aria-modal="true" aria-label="Assessor IA"><header><div><div class="path">Assessor IA · base do Gestor de ' + MUN.nome + '-MG</div><h2>Pergunte ao Gestor</h2></div><button class="x" id="dX" aria-label="Fechar">×</button></header>' +
     '<div class="ia-tabs" role="tablist"><button role="tab" id="tP" class="' + (IA.aba === "prontas" ? "on" : "") + '">Perguntas prontas</button><button role="tab" id="tL" class="' + (IA.aba === "livre" ? "on" : "") + '">Pergunta livre</button></div><div class="body" id="iaBody"></div></aside>';
   document.getElementById("scrim").onclick = fecharTudo; document.getElementById("dX").onclick = fecharTudo;
   document.getElementById("tP").onclick = function () { abrirIA("prontas"); }; document.getElementById("tL").onclick = function () { abrirIA("livre"); };
@@ -2237,7 +2262,7 @@ function abrirIA(aba, pre) {
     b.innerHTML = '<p class="lead">Respostas calculadas na hora a partir da base. Comece pelas suas perguntas padrão.</p><div class="qlist"><div id="mpBox">' + mpHtml() + "</div>" + grupos.map(function (g, gi) { return "<h4>Planejadas · " + esc(g[0]) + "</h4>" + g[1].map(function (p, i) { return '<div class="q-row"><button data-g="' + gi + '" data-i="' + i + '">' + esc(p.q) + '</button><button class="mini" data-add-g="' + gi + '" data-add-i="' + i + '" aria-label="Tornar padrão" title="Tornar padrão">+</button></div>'; }).join(""); }).join("") + '</div><div id="iaOut"></div>' + mpNota();
     mpBind();
     b.querySelectorAll("[data-add-g]").forEach(function (x) { x.onclick = function () { var q = grupos[+x.dataset.addG][1][+x.dataset.addI].q; if (MP.itens.some(function (y) { return y.q === q; })) { toast("Essa pergunta já é padrão."); return; } mpSalvar(MP.itens.concat([{ id: "q" + Date.now().toString(36), q: q }])); toast("Pergunta incluída como padrão."); }; });
-    b.querySelectorAll(".qlist [data-g]").forEach(function (x) { x.onclick = function () { var p = grupos[+x.dataset.g][1][+x.dataset.i], r = p.a(); IA.conv = []; mostra(p.q, r.t || "Nada a apontar nesta base.", r.g, "Resposta planejada · calculada da base de demonstração"); }; });
+    b.querySelectorAll(".qlist [data-g]").forEach(function (x) { x.onclick = function () { var p = grupos[+x.dataset.g][1][+x.dataset.i], r = p.a(); IA.conv = []; mostra(p.q, r.t || "Nada a apontar nesta base.", r.g, "Resposta planejada · calculada da base do Gestor"); }; });
   } else {
     var micOk = !!IA.dict || (!!(window.SpeechRecognition || window.webkitSpeechRecognition) && window.top === window);
     b.innerHTML = '<p class="lead">Pergunte com suas palavras sobre orçamento, receitas, limites, licitações, contratos, obras, filas da saúde ou zeladoria.</p>' +
@@ -2279,10 +2304,15 @@ function telaResposta(q, corpo) {
 function mostra(q, t, g, fonte, extra) {
   CH = []; IA.ultima = [q, t, g, fonte, extra];
   IA.conv = IA.conv || []; var ult = IA.conv[IA.conv.length - 1]; if (!ult || ult.q !== q || ult.t !== t) { IA.conv.push({ q: q, t: t }); if (IA.conv.length > 12) IA.conv.shift(); }
-  var o = telaResposta(q, '<div class="resp"><div class="rt">' + esc(t) + "</div>" + (g ? '<div style="margin-top:12px">' + grafico(Object.assign({}, g, { hint: temDet(g) ? "Toque numa barra ou limite para ver o detalhamento." : false })) + "</div>" : "") + '<div class="rs">' + esc(fonte) + "</div>" + (IA.tts ? '<div class="ra"><button class="mini" id="ouvir">Ouvir resposta</button></div>' : "") + (extra || "") + "</div>" + seguirHtml());
+  var o = telaResposta(q, '<div class="resp"><div class="rt">' + simTag(esc(t).replace(/\((simulado|estimado)\)/g, "[$1]")) + "</div>" + (g ? '<div style="margin-top:12px">' + grafico(Object.assign({}, g, { hint: temDet(g) ? "Toque numa barra ou limite para ver o detalhamento." : false })) + "</div>" : "") + '<div class="rs">' + esc(fonte) + "</div>" + (IA.tts ? '<div class="ra"><button class="mini" id="ouvir">▶ Ouvir resposta</button><button class="mini" id="pararFala" hidden>■ Parar</button></div>' : "") + (extra || "") + '<div class="ra"><button class="mini" id="iaDesp">Despachar a partir desta resposta</button></div>' + "</div>" + seguirHtml());
   if (!o) return;
   o.querySelectorAll("[data-ch]").forEach(function (el) { var d = CH[+el.dataset.ch]; if (!d) return; el.onclick = function () { abrirDeIA(typeof d === "function" ? d() : d); }; el.onkeydown = function (ev) { if (ev.key === "Enter") el.onclick(); }; });
-  var ou = document.getElementById("ouvir"); if (ou) ou.onclick = function () { IA.tts.speak(t.slice(0, 1900), { language: "pt-BR" }).catch(function () {}); };
+  var ou = document.getElementById("ouvir"), pf = document.getElementById("pararFala");
+  if (ou) ou.onclick = function () { pararFala(); falandoUI(true); IA.tts.speak(t.replace(/\[(simulado|estimado)\]/g, "($1)").slice(0, 1900), { language: "pt-BR" }).then(function () { falandoUI(false); }, function () { falandoUI(false); }); };
+  if (pf) pf.onclick = pararFala;
+  var dp = document.getElementById("iaDesp"); if (dp) dp.onclick = function () { var limpo = t.replace(/\[(simulado|estimado)\]/g, "($1)"), resumo = limpo.length > 700 ? limpo.slice(0, 697) + "…" : limpo;
+    abrirDespacho({ providencia: "Analisar e dar andamento: " + q, resp: q + " " + limpo, prazo: "10 dias", contexto: "Pergunta ao Assessor IA: " + q + "\nResumo da resposta: " + resumo, lei: "", origem: "Assessor IA", fonte: fonte,
+      dados: [["Pergunta ao Assessor IA", q, ""], ["Resposta", resumo, ""], ["Fonte da resposta", fonte, ""]] }); };
   seguirBind();
 }
 var IOS = /iPhone|iPad|iPod|CriOS|FxiOS|EdgiOS/.test(navigator.userAgent) || /iPhone|iPad|iPod/.test(navigator.platform || "") || (/Mac/.test(navigator.platform || "") && navigator.maxTouchPoints > 1);
@@ -2294,16 +2324,17 @@ function candidatas() { var out = [], vistos = {};
   ["geral"].concat(ATIVAS.filter(aderente)).forEach(function (sig) { prontasDe(sig).forEach(function (pq) { if (vistos[pq.q]) return; vistos[pq.q] = 1; out.push({ p: pq, st: stems(pq.q), sn: sig === "geral" ? [] : stems(nome(sig)) }); }); });
   return out; }
 function responderLocal(q) {
+  var sv = mpSalva(q); if (sv) { mostraSalva(sv); return; }
   var qs = stems(q), c = candidatas().map(function (x) { var n = 0, h = 0; qs.forEach(function (st) { if (x.st.indexOf(st) >= 0) { n += 10; h++; } else if (x.sn.indexOf(st) >= 0) n += 1; }); return { x: x, n: qs.length && h / qs.length >= .5 ? n - 0.1 * (x.st.length - h) : 0 }; }).sort(function (a, b) { return b.n - a.n; });
-  if (c.length && c[0].n >= 1 && (c.length < 2 || c[0].n > c[1].n)) { var r = c[0].x.p.a(); mostra(q, r.t || "Nada a apontar nesta base.", r.g, "Resposta planejada mais próxima: «" + c[0].x.p.q + "» · calculada da base de demonstração"); return; }
+  if (c.length && c[0].n >= 1 && (c.length < 2 || c[0].n > c[1].n)) { var r = c[0].x.p.a(); mostra(q, r.t || "Nada a apontar nesta base.", r.g, "Resposta planejada mais próxima: «" + c[0].x.p.q + "» · calculada da base do Gestor"); return; }
   var sug = (c[0] && c[0].n ? c.filter(function (y) { return y.n === c[0].n; }) : c).slice(0, 4);
   mostra(q, c[0] && c[0].n ? "Entendi o assunto, mas há mais de uma resposta possível. Escolha:" : "Nesta versão eu respondo às perguntas planejadas e não encontrei uma parecida. Tente com outras palavras ou escolha uma:", null, "Versão sem IA livre · a IA livre funciona no claude.ai",
     '<div class="qlist" style="margin-top:12px">' + sug.map(function (y, i) { return '<button data-sug="' + i + '">' + esc(y.x.p.q) + "</button>"; }).join("") + "</div>");
-  document.querySelectorAll("#iaOut [data-sug]").forEach(function (b) { b.onclick = function () { var y = sug[+b.dataset.sug].x.p, r = y.a(); mostra(y.q, r.t || "Nada a apontar nesta base.", r.g, "Resposta planejada · calculada da base de demonstração"); }; });
+  document.querySelectorAll("#iaOut [data-sug]").forEach(function (b) { b.onclick = function () { var y = sug[+b.dataset.sug].x.p, r = y.a(); mostra(y.q, r.t || "Nada a apontar nesta base.", r.g, "Resposta planejada · calculada da base do Gestor"); }; });
 }
 /* ---------- perguntas padrão por perfil (incluir, editar, excluir) ---------- */
 var PADROES = {
-  PREF: ["Como está o município hoje?", "Como está a fila de ressonância, densitometria e tomografia?", "Quantas unidades de saúde a Prefeitura tem e em quais bairros?", "O que está atrasado e precisa da minha decisão?", "Estamos cumprindo os limites legais?", "A arrecadação do IPTU está abaixo do previsto?", "Quais obras estão paralisadas e há quanto tempo?"],
+  PREF: ["Como está o município hoje?", "Como está a fila de ressonância, densitometria e tomografia?", "Quantas unidades de saúde a Prefeitura tem e em quais bairros?", "O que está atrasado e precisa da minha decisão?", "Estamos cumprindo os limites legais?", "Como está a arrecadação do IPTU?", "Quais obras estão paralisadas e há quanto tempo?"],
   SAU: ["Como está a minha secretaria?", "Como está a fila de ressonância, densitometria e tomografia?", "Quanto a secretaria já executou do orçamento?", "Qual especialidade tem a maior espera?", "Quantas vagas perdemos por falta do paciente?", "Como está o índice: Aplicação em saúde?"],
   EDU: ["Como está a minha secretaria?", "Quanto a secretaria já executou do orçamento?", "Como está o índice: Aplicação em educação?", "Como está o índice: FUNDEB na remuneração dos profissionais?", "Quais contratos vencem nos próximos 60 dias?"],
   OBR: ["Como está a minha secretaria?", "Quais obras estão paralisadas e há quanto tempo?", "Qual tipo de pedido mais passou do prazo?", "Qual bairro tem mais pedidos vencidos?", "Quais processos estão parados?"],
@@ -2311,7 +2342,7 @@ var PADROES = {
   ASS: ["Como está a minha secretaria?", "Quanto a secretaria já executou do orçamento?", "Quanto falta pagar de despesa já liquidada?", "Quais obras estão paralisadas e há quanto tempo?", "O que está atrasado e precisa da minha decisão?"],
   CGM: ["Quais pontos de atenção existem nas licitações?", "Há risco de fracionamento de despesa?", "Estamos cumprindo os limites legais?", "Há aditivo acima do limite legal?", "Quais obras estão paralisadas e há quanto tempo?"],
   PGM: ["Quais pontos de atenção existem nas licitações?", "Quais licitações tiveram só um licitante?", "Há aditivo acima do limite legal?", "Quais contratos vencem nos próximos 60 dias?", "Quais processos estão parados?"],
-  FIN: ["A arrecadação do IPTU está abaixo do previsto?", "Quais receitas estão acima do previsto?", "Como está o índice: Despesa com pessoal (Executivo)?", "Quanto falta pagar de despesa já liquidada?", "O que está atrasado e precisa da minha decisão?"],
+  FIN: ["Como está a arrecadação do IPTU?", "Quais receitas estão acima do previsto?", "Como está o índice: Despesa com pessoal (Executivo)?", "Quanto falta pagar de despesa já liquidada?", "O que está atrasado e precisa da minha decisão?"],
   SEG: ["Como está a minha secretaria?", "Quanto a secretaria já executou do orçamento?", "Quais contratos vencem nos próximos 60 dias?", "Quais processos estão parados?", "O que está atrasado e precisa da minha decisão?"],
   MAM: ["Como está a minha secretaria?", "Quanto a secretaria já executou do orçamento?", "Qual tipo de pedido mais passou do prazo?", "Quais contratos vencem nos próximos 60 dias?", "O que está atrasado e precisa da minha decisão?"],
   CUL: ["Como está a minha secretaria?", "Quanto a secretaria já executou do orçamento?", "Quanto economizamos nas licitações do ano?", "Quais processos estão parados?", "Quanto foi empenhado e ainda não foi liquidado?"]
@@ -2319,7 +2350,23 @@ var PADROES = {
 var MP = { db: null, unsub: null, itens: [], perfil: null, local: false, editando: null, apagar: null, fila: Promise.resolve() };
 function mpChave() { return "np-perguntas-" + PERFIL; }
 function mpPadrao() { return (PADROES[PERFIL] || []).map(function (q, i) { return { id: "p" + i, q: q }; }); }
-function mpLimpa(arr) { return (Array.isArray(arr) ? arr : []).filter(function (x) { return x && typeof x.q === "string" && x.q.trim(); }).slice(0, 30).map(function (x, i) { return { id: String(x.id || "q" + i), q: x.q.trim().slice(0, 200) }; }); }
+function mpLimpa(arr) { return (Array.isArray(arr) ? arr : []).filter(function (x) { return x && typeof x.q === "string" && x.q.trim(); }).slice(0, 30).map(function (x, i) { var o = { id: String(x.id || "q" + i), q: x.q.trim().slice(0, 200) };
+  if (typeof x.t === "string" && x.t) { o.t = x.t.slice(0, 5000); o.fonte = String(x.fonte || "").slice(0, 300); o.em = String(x.em || "").slice(0, 40); o.gr = x.gr && typeof x.gr === "object" ? x.gr : null; } return o; }); }
+function grafIA(gr) { if (!gr || !Array.isArray(gr.rotulos) || !Array.isArray(gr.valores) || gr.rotulos.length !== gr.valores.length || !gr.valores.length) return null;
+  var f = gr.unidade === "reais" ? mi : gr.unidade === "percentual" ? function (v) { return pc(v); } : nf, vals = gr.valores.map(Number);
+  return gr.tipo === "colunas" ? { tipo: "colunas", f: f, rotulos: gr.rotulos.map(String), series: [{ nome: gr.titulo || "Valor", cor: "var(--accent)", valores: vals }] } : { tipo: "barras", f: f, lw: 190, dados: gr.rotulos.map(function (x, i) { return { rotulo: String(x), valor: vals[i] }; }) }; }
+function mpSalva(q) { var n = semAcento(q).trim(); return MP.itens.filter(function (x) { return x.t && semAcento(x.q).trim() === n; })[0] || null; }
+function mostraSalva(x, aviso) { mostra(x.q, x.t, grafIA(x.gr), (aviso ? aviso + " · " : "") + "Resposta da IA salva em " + (x.em || "—") + " · " + (x.fonte || "base do Gestor"), IA.sample ? '<div class="ra"><button class="mini" id="iaDeNovo">Perguntar de novo à IA (resposta atualizada)</button></div>' : "");
+  var b = document.getElementById("iaDeNovo"); if (b) b.onclick = function () { IA.conv = []; perguntar(x.q); }; }
+function botaoSalvarIA(q, t, gr, fonte) { var ja = mpSalva(q);
+  return '<div class="ra"><button class="mini" id="iaSalvar">' + (ja ? "Atualizar a resposta salva nas perguntas prontas" : "☆ Salvar nas perguntas prontas") + "</button></div>"; }
+function ligaSalvarIA(q, t, gr, fonte) { var b = document.getElementById("iaSalvar"); if (!b) return; b.onclick = function () {
+  var n = MP.itens.slice(), ja = -1, d = new Date(), em = String(d.getDate()).padStart(2, "0") + "/" + String(d.getMonth() + 1).padStart(2, "0") + "/" + d.getFullYear() + " " + String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
+  n.forEach(function (x, i) { if (semAcento(x.q).trim() === semAcento(q).trim()) ja = i; });
+  var it = { id: ja >= 0 ? n[ja].id : "s" + Date.now().toString(36), q: q.slice(0, 200), t: t, gr: gr || null, fonte: fonte, em: em };
+  if (ja >= 0) n[ja] = it; else n.push(it);
+  if (n.length > 30) { toast("A lista tem o máximo de 30 perguntas. Exclua uma para salvar esta."); return; }
+  mpSalvar(n); b.textContent = "✓ Salva nas perguntas prontas"; b.disabled = true; toast("Pergunta e resposta salvas. Ela aparece em Perguntas padrão e funciona mesmo sem IA."); }; }
 function mpCarregar() {
   if (MP.unsub) { try { MP.unsub(); } catch (x) {} MP.unsub = null; }
   MP.perfil = PERFIL; MP.editando = null; MP.apagar = null;
@@ -2331,13 +2378,14 @@ function mpSalvar(itens) {
   MP.itens = mpLimpa(itens); MP.editando = null; MP.apagar = null;
   try { localStorage.setItem(mpChave(), JSON.stringify(MP.itens)); } catch (x) {}
   mpRedesenha();
-  if (MP.db && !MP.local) { var doc = MP.db.doc("perguntas/" + PERFIL), dados = { itens: MP.itens.map(function (x) { return { id: x.id, q: x.q }; }), atualizado: Date.now() };
+  if (MP.db && !MP.local) { var doc = MP.db.doc("perguntas/" + PERFIL), dados = { itens: MP.itens.map(function (x) { return x.t ? { id: x.id, q: x.q, t: x.t, gr: x.gr || null, fonte: x.fonte || "", em: x.em || "" } : { id: x.id, q: x.q }; }), atualizado: Date.now() };
     MP.fila = MP.fila.then(function () { return doc.set(dados); }).catch(function () { MP.local = true; toast("Sem permissão para salvar para todos: a lista ficou salva só neste aparelho."); mpRedesenha(); }); }
 }
 function acharPlanejada(q) { var c = candidatas(); for (var i = 0; i < c.length; i++) if (c[i].p.q === q) return c[i].p; return null; }
 function mpPerguntar(q) {
+  IA.conv = []; var sv = mpSalva(q); if (sv) { IA.conv = []; mostraSalva(sv); return; }
   var pl = acharPlanejada(q);
-  if (pl) { var r = pl.a(); mostra(q, r.t || "Nada a apontar nesta base.", r.g, "Pergunta padrão · calculada da base de demonstração"); return; }
+  if (pl) { var r = pl.a(); mostra(q, r.t || "Nada a apontar nesta base.", r.g, "Pergunta padrão · calculada da base do Gestor"); return; }
   if (IA.sample) perguntar(q); else responderLocal(q);
 }
 function mpTitulo() { return ehPref() ? "do prefeito(a)" : "da " + nomeSec(PERFIL); }
@@ -2346,7 +2394,7 @@ function mpHtml() {
   if (!MP.itens.length && MP.editando !== "novo") h += '<p class="note">Nenhuma pergunta padrão. Toque em “+ Nova pergunta padrão”.</p>';
   MP.itens.forEach(function (x, i) {
     if (MP.editando === i) h += '<div class="mp-form"><input id="mpIn" maxlength="200" value="' + esc(x.q) + '" aria-label="Editar pergunta"><button class="btn pri" data-mpok="1">Salvar</button><button class="btn" data-mpcan="1">Cancelar</button></div>';
-    else h += '<div class="mp-it"><button data-mpq="' + i + '">' + esc(x.q) + '</button><button class="mini" data-mped="' + i + '" aria-label="Editar pergunta" title="Editar">✎</button><button class="mini' + (MP.apagar === i ? " del-ok" : "") + '" data-mpdel="' + i + '" aria-label="Excluir pergunta" title="Excluir">' + (MP.apagar === i ? "Excluir?" : "🗑") + "</button></div>";
+    else h += '<div class="mp-it"><button data-mpq="' + i + '">' + esc(x.q) + (x.t ? ' <span class="mp-salva" title="Resposta da IA salva em ' + esc(x.em || "") + ': funciona mesmo sem IA">resposta salva</span>' : "") + '</button><button class="mini" data-mped="' + i + '" aria-label="Editar pergunta" title="Editar">✎</button><button class="mini' + (MP.apagar === i ? " del-ok" : "") + '" data-mpdel="' + i + '" aria-label="Excluir pergunta" title="Excluir">' + (MP.apagar === i ? "Excluir?" : "🗑") + "</button></div>";
   });
   if (MP.editando === "novo") h += '<div class="mp-form"><input id="mpIn" maxlength="200" placeholder="Ex.: Quanto falta pagar das obras da secretaria?" aria-label="Nova pergunta"><button class="btn pri" data-mpok="1">Incluir</button><button class="btn" data-mpcan="1">Cancelar</button></div>';
   h += '</div><div class="mp-acts"><button class="btn" data-mpadd="1">+ Nova pergunta padrão</button><button class="mini" data-mpres="1">Restaurar sugeridas</button></div>';
@@ -2368,10 +2416,11 @@ function mpBind() {
   if (inp) inp.onkeydown = function (ev) { if (ev.key === "Enter") { ev.preventDefault(); confirma(); } else if (ev.key === "Escape") { ev.stopPropagation(); MP.editando = null; mpRedesenha(); } };
 }
 function mpRedesenha() { var box = document.getElementById("mpBox"); if (box) { box.innerHTML = mpHtml(); mpBind(); } var nt = document.getElementById("mpNota"); if (nt) nt.outerHTML = mpNota(); }
-function mpNota() { return '<p class="nota" id="mpNota"><b>Orientação:</b> cada perfil (prefeito e cada secretaria) tem a sua lista de <b>perguntas padrão</b>, que aparece primeiro sempre que o Assessor IA é aberto. Toque em <b>+ Nova pergunta padrão</b> para incluir as perguntas que você mais usa, em <b>✎</b> para editar e em <b>🗑</b> para excluir (toque de novo para confirmar). O <b>+</b> ao lado de uma pergunta planejada também a torna padrão. ' +
+function mpNota() { return '<p class="nota" id="mpNota"><b>Orientação:</b> cada perfil (prefeito e cada secretaria) tem a sua lista de <b>perguntas padrão</b>, que aparece primeiro sempre que o Assessor IA é aberto. Toque em <b>+ Nova pergunta padrão</b> para incluir as perguntas que você mais usa, em <b>✎</b> para editar e em <b>🗑</b> para excluir (toque de novo para confirmar). O <b>+</b> ao lado de uma pergunta planejada também a torna padrão, e o botão <b>☆ Salvar nas perguntas prontas</b>, na resposta de uma pergunta livre, guarda a pergunta com a resposta da IA: ela passa a abrir na hora, mesmo sem IA. ' +
   (MP.db && !MP.local ? "A lista fica salva no Gestor para todos que usam este perfil." : "Nesta versão a lista fica salva somente neste aparelho.") + " Uma secretaria não vê as perguntas de outra.</p>"; }
 var ctl = null;
 function perguntar(qx) {
+  pararFala();
   var inp = document.getElementById("qIn"), q = (typeof qx === "string" ? qx : (inp && inp.value) || "").trim(); if (!q) return;
   var seg = typeof qx !== "string" && inp && inp.getAttribute("data-seguir") === "1"; if (!seg) IA.conv = [];
   var hist = (IA.conv || []).slice(-6);
@@ -2382,7 +2431,7 @@ function perguntar(qx) {
   ctl = new AbortController(); document.getElementById("parar").onclick = function () { ctl.abort(); };
   var prompt = "Você é o Assessor IA do NotPaper Gestor, falando com um prefeito ou secretário que nem sempre tem facilidade com sistemas.\n" +
     (ehPref() ? "Perfil: prefeito " + MUN.prefeito + ", com acesso a todo o município. Pode tratá-lo por Prefeito " + MUN.prefeitoCurto + ".\n" : ehTransv() ? "Perfil: " + nomeSec(PERFIL) + ". Por atribuição, este perfil tem leitura de " + temasTransv().join(", ") + " de todas as secretarias; os demais temas são só da própria. Se perguntarem algo fora disso, diga que este perfil não tem acesso.\n" : "Perfil: " + nomeSec(PERFIL) + ". Os dados abaixo são só desta secretaria. Se perguntarem sobre outra secretaria ou sobre o município como um todo, responda que este perfil só tem acesso aos dados da " + nomeSec(PERFIL) + ".\n") +
-    "Responda SOMENTE com base nos dados JSON abaixo (demonstração do NotPaper Gestor para o município de " + MUN.nome + "-MG, posição " + POS_TXT + "). Estrutura administrativa, unidades, endereços e bairros são reais; valores financeiros, processos, obras, pedidos e indicadores são simulados para demonstração: quando citar esses números, deixe claro que são da base de demonstração. Valores em reais.\n" +
+    "Responda SOMENTE com base nos dados JSON abaixo (demonstração do NotPaper Gestor para o município de " + MUN.nome + "-MG, posição " + POS_TXT + "). Estrutura administrativa, unidades, endereços, bairros, orçamento, receitas, pessoal e dívida são dados oficiais (SICONFI); processos, obras, pedidos e indicadores são simulados. O campo sobre_os_dados diz o que é real, estimado ou simulado: ao citar um número estimado ou simulado, escreva (estimado) ou (simulado) logo depois dele. Valores em reais.\n" +
     "Regras: 1) Responda em português do Brasil, de forma dissertativa e simples: a primeira frase traz a resposta direta com o número que importa; depois explique em 1 a 3 parágrafos curtos o que o número significa, de onde vem e o que merece atenção (use R$ x,x mi; percentuais com 1 casa; separe os parágrafos com uma linha em branco). 2) Faça as contas com cuidado a partir dos dados (some, compare, calcule percentuais) e confira antes de responder. 3) Se a pergunta pedir comparação, ranking ou evolução, inclua um gráfico. 4) Se o dado não existir na base, diga claramente que essa informação não está na base de demonstração e sugira o que ela contém; nunca invente números. 5) Indique a fonte (qual tabela da base).\n" +
     'Responda apenas com um JSON: {"resposta": string, "grafico": null ou {"tipo": "barras" ou "colunas", "titulo": string, "rotulos": [strings], "valores": [números], "unidade": "reais" | "percentual" | "quantidade"}, "fonte": string, "fora_da_base": boolean}\n\n' +
     (hist.length ? "Esta pergunta continua a conversa abaixo: ela pode se referir às respostas anteriores (\"isso\", \"detalhe\", \"só da Saúde\", \"e no ano passado?\"). Use esse contexto para refinar, detalhar ou filtrar a análise, sem repetir o que já foi dito.\nCONVERSA ANTERIOR:\n" + hist.map(function (x, i) { return (i + 1) + ") P: " + x.q + "\n   R: " + x.t.slice(0, 1200); }).join("\n") + "\n\n" : "") +
@@ -2394,10 +2443,12 @@ function perguntar(qx) {
       var vals = r.grafico.valores.map(Number);
       g = r.grafico.tipo === "colunas" ? { tipo: "colunas", f: f, rotulos: r.grafico.rotulos.map(String), series: [{ nome: r.grafico.titulo || "Valor", cor: "var(--accent)", valores: vals }] } : { tipo: "barras", f: f, lw: 190, dados: r.grafico.rotulos.map(function (x, i) { return { rotulo: String(x), valor: vals[i] }; }) };
     }
-    mostra(q, String((r && r.resposta) || "Sem resposta."), g, (r && r.fora_da_base ? "Fora da base de demonstração · " : "Resposta gerada pela IA · ") + "Fonte: " + String((r && r.fonte) || "base de demonstração"));
+    var tx = String((r && r.resposta) || "Sem resposta."), fo = (r && r.fora_da_base ? "Fora da base de demonstração · " : "Resposta gerada pela IA · ") + "Fonte: " + String((r && r.fonte) || "base de demonstração"), gr = g && r && r.grafico ? { tipo: r.grafico.tipo, titulo: r.grafico.titulo, rotulos: r.grafico.rotulos, valores: r.grafico.valores, unidade: r.grafico.unidade } : null;
+    mostra(q, tx, g, fo, r && r.resposta ? botaoSalvarIA(q, tx, gr, fo) : ""); ligaSalvarIA(q, tx, gr, fo);
   }).catch(function (e) {
     if (meu !== IA.seq) return;
     var msg = { cancelled: "Pergunta cancelada.", not_granted: "O uso da IA não foi autorizado nesta página. Use as perguntas prontas.", rate_limited: "Muitas perguntas seguidas. Aguarde um minuto e tente de novo.", invalid_json: "A IA respondeu fora do formato. Tente reformular a pergunta.", session_expired: "Sua sessão do claude.ai expirou. Entre de novo.", sampling_disabled: "A IA não está disponível para esta conta." }[e && e.code] || "Não foi possível responder agora. Tente de novo.";
+    var sv = e && e.code === "cancelled" ? null : mpSalva(q); if (sv) { mostraSalva(sv, msg + " Mostrando a resposta salva"); return; }
     telaResposta(q, '<div class="resp"><div class="rt">' + esc(msg) + "</div></div>");
   });
 }
@@ -2452,7 +2503,7 @@ function falar() {
 
 /* ---------- navegação ---------- */
 var HIST = [], voltando = false;
-function go(sig) { if (!voltando && sig !== atual) HIST.push(atual); fecharTudo(); side.classList.remove("open"); if (sig === "inicio") { location.hash = ""; renderInicio(); } else { location.hash = sig; renderSol(sig); } atualizaVoltar(); }
+function go(sig) { pararFala(); if (!voltando && sig !== atual) HIST.push(atual); fecharTudo(); side.classList.remove("open"); if (sig === "inicio") { location.hash = ""; renderInicio(); } else { location.hash = sig; renderSol(sig); } atualizaVoltar(); }
 function voltarTela() {
   if (layer.innerHTML) { if (pilha.length > 1) voltarDet(); else if (document.getElementById("iaVolta")) document.getElementById("iaVolta").click(); else fecharTudo(); atualizaVoltar(); return; }
   if (side.classList.contains("open")) { side.classList.remove("open"); return; }
@@ -2460,7 +2511,10 @@ function voltarTela() {
   voltando = true; go(prev); voltando = false; atualizaVoltar(); }
 function atualizaVoltar() { var b = document.getElementById("voltarB"); if (!b) return; var aberto = !!layer.innerHTML;
   if (aberto && !document.body.classList.contains("painel")) { var r = b.getBoundingClientRect(); document.body.style.setProperty("--vx", r.left + "px"); document.body.style.setProperty("--vy", Math.max(8, r.top) + "px"); }
-  document.body.classList.toggle("painel", aberto); b.disabled = !aberto && !HIST.length; }
+  document.body.classList.toggle("painel", aberto);
+  /* só aparece quando há uma tela anterior de verdade: dentro de um detalhe com nível anterior, ou numa solução com histórico. Na tela inicial e em painéis que já têm o X, fica escondido. */
+  var mostra = aberto ? !!document.getElementById("volta") : (atual !== "inicio" && HIST.length > 0);
+  b.hidden = !mostra; b.disabled = !mostra; document.body.classList.toggle("voltar-nivel", aberto && mostra); }
 document.getElementById("voltarB").onclick = voltarTela;
 (function () { var f = document.getElementById("voltarB").cloneNode(true); f.id = "voltarF"; f.disabled = false; f.onclick = voltarTela; document.body.appendChild(f); })();
 new MutationObserver(atualizaVoltar).observe(layer, { childList: true });

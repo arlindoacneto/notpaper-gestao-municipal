@@ -3,26 +3,47 @@
 Cópia independente do Gestor (`gestor-v3/`) preparada para a apresentação em Patrocínio-MG.
 A linha principal (`gestor-v3/`) não foi alterada.
 
-## O que é real e o que é simulado
+## O que é real, estimado e simulado
+
+Na tela, tudo o que não tem fonte oficial leva o selo cinza **simulado** (ou **estimado**) ao lado.
 
 **Real e público**
 - Prefeito: Gustavo Tambelini Brasileiro (signatário da Lei Complementar 281/2026).
 - Estrutura de secretarias: site oficial da Prefeitura (Contato · Unidades Municipais) e LC 281/2026 (SEMDES).
-- 82 unidades municipais (saúde, educação, assistência, esporte, cultura, obras, meio ambiente, agricultura) com o endereço publicado pela Prefeitura.
+- 82 unidades municipais com o endereço publicado pela Prefeitura.
 - População: 89.826 habitantes (IBGE, Censo 2022).
-- Ruas, quadras e córregos: OpenStreetMap, via Overture Maps (release 2026-11-18).
-- Posição das unidades: base de endereços do IBGE (CNEFE, via Overture/OpenAddresses), conferida com pontos do OpenStreetMap.
+- Ruas, quadras e córregos: OpenStreetMap, via Overture Maps (release 2026-11-18). Posição das unidades: CNEFE/IBGE.
+- Orçamento 2026 (SICONFI/Tesouro Nacional, Prefeitura de Patrocínio, IBGE 3148103):
+  - LOA R$ 840,4 mi; dotação atualizada, empenhado e liquidado por função até outubro: RREO do 5º bimestre/2026, Anexo 2.
+  - Receita prevista e arrecadada por grupo: RREO, Anexo 1. IPTU, ISS, ITBI e IRRF mês a mês: RREO, Anexo 3.
+  - RCL de 12 meses: R$ 754,7 mi até out/2026 (RREO, Anexo 3) e R$ 751,3 mi até ago/2026 (RGF).
+  - Despesa com pessoal do Executivo: R$ 305,7 mi = 40,69% da RCL (RGF do 2º quadrimestre/2026).
+  - Dívida consolidada R$ 74,0 mi; dívida consolidada líquida −R$ 10,2 mi (RGF do 2º quadrimestre/2026).
+- 12 publicações reais da Prefeitura no PNCP (consulta em 09/12/2026), na tela de Licitações.
 - Totais das filas de ressonância (1.459), densitometria (573) e tomografia (200): levantamento de set/2026.
 
-**Aproximado**
-- Limites de bairro: gerados a partir dos endereços das unidades e dos centros de bairro do OpenStreetMap. Não são os limites oficiais.
+**Estimado**
+- Divisão das funções Administração (entre 6 secretarias) e Urbanismo (entre Obras e Urbanismo).
+- Despesa com pessoal por secretaria (o total é real).
+- Previsão por imposto e por mês (o RREO só publica a previsão por grupo e no ano).
+- Limites de bairro (não são os oficiais).
 
-**Simulado para demonstração**
-- Orçamento, receitas, limites da LRF, licitações, contratos, fornecedores, obras, pedidos de zeladoria, indicadores das unidades e a distribuição das filas por tempo de espera.
+**Simulado**
+- Valor pago e liquidado a pagar (o RREO não traz pago por função).
+- Percentuais de saúde, educação e FUNDEB (os anexos 8 e 12 do RREO 2026 ainda não estavam no SICONFI em 09/12/2026).
+- Percentual de suplementação autorizado na LOA (20%), composição da dívida por contrato.
+- Licitações e contratos da tabela principal, fornecedores, obras, pedidos de zeladoria, indicadores das unidades e a distribuição das filas por tempo de espera.
+
+Achado para conferir: no RREO do 5º bimestre/2026, a dotação atualizada total é R$ 947,9 mi no Anexo 2 e R$ 848,8 mi no Anexo 1.
+O Gestor usa o Anexo 2, cuja soma por função fecha com o total.
 
 ## IA
 A pergunta livre e a conversa contínua funcionam na versão publicada no claude.ai (capacidade `sample`).
 Fora do claude.ai (por exemplo, no GitHub Pages) a página usa o plano B: responde pelas perguntas planejadas, sem IA livre.
+Uma resposta livre pode ser guardada com **☆ Salvar nas perguntas prontas**: ela abre na hora, mesmo sem IA, e entra no lugar de um erro da IA.
+Toda resposta tem **Despachar a partir desta resposta** e, com voz ligada, **Ouvir** e **Parar**.
 
 ## Verificação
-`verificarFechamento()` no console: 6.836 verificações de fechamento e integridade, 0 erros (09/12/2026).
+- `verificarFechamento()` no console: 6.817 verificações, 0 erros.
+- Bateria automatizada (`/mnt/project-files/gestor-patrocinio-4.1/test3.js`): 269 testes, 0 falhas (18 perfis × 11 telas, 1.253 cliques, números contra a fonte oficial, 472 perguntas prontas sem IA, salvar e excluir pergunta, despacho pela IA, narração, botão Voltar).
+- Telas em Chromium a 1366×768 e 1920×1080: sem erro no console e sem rolagem horizontal.
