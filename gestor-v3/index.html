@@ -234,6 +234,7 @@ tr.tot td { font-weight: 700; border-top: 2px solid var(--ink); border-bottom: 0
 .rec-met { margin-bottom: 12px; }
 .voltar-b { padding: 0 14px 0 10px; }
 .voltar-b:disabled { opacity: .4; cursor: default; border-color: var(--line); }
+#voltarB.sem { display: none; }
 #voltarF { display: none; position: fixed; top: var(--vy, 12px); left: var(--vx, 16px); z-index: 30; box-shadow: var(--shadow); }
 body.painel #voltarF { display: inline-flex; } body.painel #voltarB { visibility: hidden; }
 @media (max-width: 860px) { #voltarF .lbl-txt { display: none; } #voltarF { padding: 0 12px; } }
@@ -2336,11 +2337,12 @@ function voltarTela() {
   var prev = HIST.pop(); if (prev === undefined) return;
   voltando = true; go(prev); voltando = false; atualizaVoltar(); }
 function atualizaVoltar() { var b = document.getElementById("voltarB"); if (!b) return; var aberto = !!layer.innerHTML;
-  if (aberto && !document.body.classList.contains("painel")) { var r = b.getBoundingClientRect(); document.body.style.setProperty("--vx", r.left + "px"); document.body.style.setProperty("--vy", Math.max(8, r.top) + "px"); }
-  document.body.classList.toggle("painel", aberto); b.disabled = !aberto && !HIST.length; }
+  var sub = aberto && pilha.length > 1; // painel com X: o X fecha; o Voltar flutuante só aparece quando há nível anterior dentro do painel
+  if (sub && !document.body.classList.contains("painel")) { var r2 = b.getBoundingClientRect(); if (!r2.width && b.parentElement) r2 = b.parentElement.getBoundingClientRect(); if (r2.width) { document.body.style.setProperty("--vx", r2.left + "px"); document.body.style.setProperty("--vy", Math.max(8, r2.top) + "px"); } }
+  document.body.classList.toggle("painel", sub); b.classList.toggle("sem", !HIST.length); b.disabled = !HIST.length; }
 document.getElementById("voltarB").onclick = voltarTela;
 (function () { var f = document.getElementById("voltarB").cloneNode(true); f.id = "voltarF"; f.disabled = false; f.onclick = voltarTela; document.body.appendChild(f); })();
-new MutationObserver(atualizaVoltar).observe(layer, { childList: true });
+new MutationObserver(atualizaVoltar).observe(layer, { childList: true, subtree: true });
 document.addEventListener("click", function (e) { var b = e.target.closest && e.target.closest("[data-go]"); if (b) go(b.dataset.go); var dl = e.target.closest && e.target.closest("[data-desplista]"); if (dl) { side.classList.remove("open"); abrirDespachos(); } });
 document.getElementById("iaB").onclick = function () { abrirIA("livre"); };
 document.getElementById("prontasB").onclick = function () { abrirIA("prontas"); };
