@@ -1448,6 +1448,22 @@ var NOME_CURTO = { FI: "Execução financeira", GT: "Arrecadação e tributos", 
 function pr(q, f) { return { q: q, a: f }; }
 var PRONTAS = {
   geral: [
+    pr("Quanto Patrocínio arrecadou até outubro e quanto isso representa do previsto?", function () { var p = RECT.arr / RECT.prev * 100, pa = RECT.arr / RECT.prevAte * 100;
+      return { t: "Até outubro Patrocínio arrecadou " + mi(RECT.arr) + " (RREO do 5º bimestre/2026, SICONFI). Isso é " + pc(p) + " da previsão anual de " + mi(RECT.prev) + " e " + pc(pa) + " do previsto para janeiro a outubro [previsão mensal estimada].\n\nComposição: " + REC.map(function (r) { return r.nome + " " + mi(r.arr); }).join("; ") + ". As transferências já vêm líquidas da dedução do FUNDEB.",
+        g: { tipo: "barras", f: mi, lw: 230, dados: REC.slice().sort(function (a, b) { return b.arr - a.arr; }).map(function (r) { return { rotulo: r.nome, valor: r.arr, det: detRecMes(r) }; }) } }; }),
+    pr("Como foram os impostos municipais mês a mês?", function () { var im = REC.filter(function (r) { return r.tipo === "imposto"; }), t = soma(im, "arr");
+      return { t: "De janeiro a outubro os impostos municipais somaram " + mi(t) + " (RREO, Anexo 3): " + im.map(function (r) { return r.nome + " " + mi(r.arr); }).join(", ") + ". O pico de abril (" + mi(RECN.IPTU.arrMes[3]) + " de IPTU) é a cota única. O ISS é o mais estável, entre " + mi(Math.min.apply(null, RECN.ISS.arrMes)) + " e " + mi(Math.max.apply(null, RECN.ISS.arrMes)) + " por mês.",
+        g: { tipo: "colunas", f: mi, rotulos: MES.slice(0, NMES), series: im.map(function (r, i) { return { nome: r.id, cor: ["var(--accent)", "#8b5cf6", "#0ea5a4", "#f59e0b"][i], valores: r.arrMes }; }) } }; }),
+    pr("Qual a situação da despesa com pessoal em relação aos limites da LRF?", function () { var p = LIMN.pes, d = LIMN.div;
+      return { t: "A despesa com pessoal do Executivo é " + mi(p.valor) + " em 12 meses, " + pc(p.pct) + " da Receita Corrente Líquida de " + mi(p.base) + " (RGF do 2º quadrimestre/2026). Está " + (p.nivel === "ok" ? "abaixo" : "acima") + " do limite de alerta (48,6%), do prudencial (51,3%) e do máximo (54%): a folga até o prudencial é " + mi(p.prudencial / 100 * p.base - p.valor) + ".\n\nA dívida consolidada é " + mi(DC_TOTAL) + " e a dívida líquida é " + (DIVIDA < 0 ? "negativa em " + mi(-DIVIDA) + " (o caixa supera a dívida)" : mi(DIVIDA)) + ", longe do limite de 120% da RCL. Atenção: a folha de novembro e dezembro (13º salário) ainda vai entrar no cálculo do 3º quadrimestre.",
+        g: { tipo: "regua", dados: [p, d].map(function (l) { return Object.assign({}, l, { det: detLim(l) }); }) } }; }),
+    pr("Quanto foi aplicado em saúde?", function () { var s = SECN.SAU, l = LIMN.sau;
+      return { t: "A Saúde (função 10) tem dotação atualizada de " + mi(s.atu) + " em 2026. Até outubro foram empenhados " + mi(s.emp) + " e liquidados " + mi(s.liq) + " (" + pc(s.liq / s.atu * 100) + " da dotação), pelo RREO do 5º bimestre (SICONFI).\n\nO percentual aplicado em ações e serviços públicos de saúde (mínimo de 15%) é " + pc(l.pct) + " nesta base [simulado]: o anexo de saúde do RREO 2026 ainda não está publicado no SICONFI.",
+        g: { tipo: "barras", f: mi, lw: 200, dados: [{ rotulo: "Dotação atualizada", valor: s.atu }, { rotulo: "Empenhado", valor: s.emp }, { rotulo: "Liquidado", valor: s.liq }] } }; }),
+    pr("Quantas UBS existem e em quais bairros?", function () { var u = EQ.filter(function (e) { return /\bUBS\b/.test(e.nome); }), por = {};
+      u.forEach(function (e) { var b = e.bairroOf.replace("Distrito/comunidade: ", ""); (por[b] = por[b] || []).push(e.nome); });
+      var ls = Object.keys(por).sort(function (a, b) { return por[b].length - por[a].length || a.localeCompare(b); });
+      return { t: "A Prefeitura tem " + u.length + " UBS no cadastro de unidades municipais (site da Prefeitura)" + (ls.length === u.length ? ", uma em cada bairro ou localidade: " : ", em " + ls.length + " bairros ou localidades: ") + ls.map(function (b) { return b + (por[b].length > 1 ? " (" + por[b].length + ")" : ""); }).join(", ") + ". Os endereços e bairros são reais; os indicadores de atendimento de cada UBS no mapa são simulados. Toque em Saúde no mapa para ver cada uma." }; }),
     pr("Como está o município hoje?", function () { var s = SOL.PE(); return { t: s.sintese.t.replace(/<[^>]+>/g, ""), g: s.grafico }; }),
     pr("Quantas unidades de saúde a Prefeitura tem e em quais bairros?", function () { var u = eqVis().filter(function (e) { return e.grupo === "sau"; }), por = {}; u.forEach(function (e) { var b = e.bairroOf.replace("Distrito/comunidade: ", ""); por[b] = (por[b] || 0) + 1; });
       var l = Object.keys(por).map(function (b) { return { rotulo: b, valor: por[b] }; }).sort(function (a, b) { return b.valor - a.valor; });
@@ -2334,7 +2350,7 @@ function responderLocal(q) {
 }
 /* ---------- perguntas padrão por perfil (incluir, editar, excluir) ---------- */
 var PADROES = {
-  PREF: ["Como está o município hoje?", "Como está a fila de ressonância, densitometria e tomografia?", "Quantas unidades de saúde a Prefeitura tem e em quais bairros?", "O que está atrasado e precisa da minha decisão?", "Estamos cumprindo os limites legais?", "Como está a arrecadação do IPTU?", "Quais obras estão paralisadas e há quanto tempo?"],
+  PREF: ["Quanto Patrocínio arrecadou até outubro e quanto isso representa do previsto?", "Como foram os impostos municipais mês a mês?", "Qual a situação da despesa com pessoal em relação aos limites da LRF?", "Quanto foi aplicado em saúde?", "Quantas UBS existem e em quais bairros?", "Como está o município hoje?", "Como está a fila de ressonância, densitometria e tomografia?", "Quantas unidades de saúde a Prefeitura tem e em quais bairros?", "O que está atrasado e precisa da minha decisão?", "Estamos cumprindo os limites legais?", "Como está a arrecadação do IPTU?", "Quais obras estão paralisadas e há quanto tempo?"],
   SAU: ["Como está a minha secretaria?", "Como está a fila de ressonância, densitometria e tomografia?", "Quanto a secretaria já executou do orçamento?", "Qual especialidade tem a maior espera?", "Quantas vagas perdemos por falta do paciente?", "Como está o índice: Aplicação em saúde?"],
   EDU: ["Como está a minha secretaria?", "Quanto a secretaria já executou do orçamento?", "Como está o índice: Aplicação em educação?", "Como está o índice: FUNDEB na remuneração dos profissionais?", "Quais contratos vencem nos próximos 60 dias?"],
   OBR: ["Como está a minha secretaria?", "Quais obras estão paralisadas e há quanto tempo?", "Qual tipo de pedido mais passou do prazo?", "Qual bairro tem mais pedidos vencidos?", "Quais processos estão parados?"],
@@ -2367,11 +2383,16 @@ function ligaSalvarIA(q, t, gr, fonte) { var b = document.getElementById("iaSalv
   if (ja >= 0) n[ja] = it; else n.push(it);
   if (n.length > 30) { toast("A lista tem o máximo de 30 perguntas. Exclua uma para salvar esta."); return; }
   mpSalvar(n); b.textContent = "✓ Salva nas perguntas prontas"; b.disabled = true; toast("Pergunta e resposta salvas. Ela aparece em Perguntas padrão e funciona mesmo sem IA."); }; }
+var ROTEIRO = ["Quanto Patrocínio arrecadou até outubro e quanto isso representa do previsto?", "Como foram os impostos municipais mês a mês?", "Qual a situação da despesa com pessoal em relação aos limites da LRF?", "Quanto foi aplicado em saúde?", "Quantas UBS existem e em quais bairros?"];
+function mpRoteiro() { if (PERFIL !== "PREF") return; var k = "np-roteiro-41-PREF"; try { if (localStorage.getItem(k)) return; localStorage.setItem(k, "1"); } catch (x) {}
+  var tem = MP.itens.map(function (x) { return x.q; }), novas = ROTEIRO.filter(function (q) { return tem.indexOf(q) < 0; });
+  if (novas.length) mpSalvar(novas.map(function (q, i) { return { id: "r" + i, q: q }; }).concat(MP.itens)); }
 function mpCarregar() {
   if (MP.unsub) { try { MP.unsub(); } catch (x) {} MP.unsub = null; }
   MP.perfil = PERFIL; MP.editando = null; MP.apagar = null;
   var loc = null; try { loc = JSON.parse(localStorage.getItem(mpChave()) || "null"); } catch (x) {}
   MP.itens = loc ? mpLimpa(loc) : mpPadrao();
+  if (loc) mpRoteiro();
   if (MP.db) { var pf = PERFIL; MP.unsub = MP.db.doc("perguntas/" + pf).onSnapshot(function (sn) { if (MP.perfil !== pf || !sn.exists) return; MP.itens = mpLimpa((sn.data() || {}).itens); mpRedesenha(); }, function () {}); }
 }
 function mpSalvar(itens) {

@@ -40,10 +40,12 @@ O Gestor usa o Anexo 2, cuja soma por função fecha com o total.
 ## IA
 A pergunta livre e a conversa contínua funcionam na versão publicada no claude.ai (capacidade `sample`).
 Fora do claude.ai (por exemplo, no GitHub Pages) a página usa o plano B: responde pelas perguntas planejadas, sem IA livre.
+As 5 primeiras perguntas prontas do Prefeito são as do roteiro de demonstração (arrecadação até outubro, impostos mês a mês, pessoal e LRF, aplicação em saúde, UBS por bairro). As respostas vêm embutidas, com os números do SICONFI e o selo de simulado onde couber, e funcionam sem IA. Quem já tinha lista salva recebe as 5 uma única vez, no topo.
+
 Uma resposta livre pode ser guardada com **☆ Salvar nas perguntas prontas**: ela abre na hora, mesmo sem IA, e entra no lugar de um erro da IA.
 Toda resposta tem **Despachar a partir desta resposta** e, com voz ligada, **Ouvir** e **Parar**.
 
 ## Verificação
 - `verificarFechamento()` no console: 6.817 verificações, 0 erros.
-- Bateria automatizada (`/mnt/project-files/gestor-patrocinio-4.1/test3.js`): 269 testes, 0 falhas (18 perfis × 11 telas, 1.253 cliques, números contra a fonte oficial, 472 perguntas prontas sem IA, salvar e excluir pergunta, despacho pela IA, narração, botão Voltar).
+- Bateria automatizada (`/mnt/project-files/gestor-patrocinio-4.1/test3.js`): 269 testes, 0 falhas (18 perfis × 11 telas, 1.253 cliques, números contra a fonte oficial, 482 perguntas prontas sem IA, salvar e excluir pergunta, despacho pela IA, narração, botão Voltar).
 - Telas em Chromium a 1366×768 e 1920×1080: sem erro no console e sem rolagem horizontal.
