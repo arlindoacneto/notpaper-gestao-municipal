@@ -90,6 +90,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .todo .acts { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
 .mini { min-height: 34px; padding: 0 12px; border-radius: 9px; border: 1px solid var(--line); background: var(--surface); font-size: 13px; font-weight: 600; }
 .mini:hover { border-color: var(--accent); color: var(--accent); }
+.mini:disabled { opacity: .45; cursor: default; border-color: var(--line); color: inherit; }
 .foot { margin-top: 16px; display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 13px; color: var(--muted); }
 .foot b { color: var(--ink); font-weight: 600; }
 /* tabela */
@@ -1563,7 +1564,9 @@ function renderSol(sig) {
 var pilha = [];
 function voltarDet() { pilha.pop(); var topo = pilha[pilha.length - 1]; if (topo && topo.volta) { var f = topo.volta; pilha = []; f(); } else if (pilha.length) desenhaDet(); else fecharTudo(); }
 function abrir(det) { if (!det) return; pilha.push(det); desenhaDet(); }
-function fecharTudo() { fecharAmplia(); pilha = []; layer.innerHTML = ""; document.body.style.overflow = ""; }
+function pararFala() { if (typeof IA === "undefined" || !IA) return; if (IA.tts && IA.tts.stop) { try { IA.tts.stop(); } catch (x) {} } IA.falando = false; falaBotoes(); }
+function falaBotoes() { var o = document.getElementById("ouvir"), p = document.getElementById("pararFala"); if (o) o.textContent = IA.falando ? "Ouvindo…" : "Ouvir resposta"; if (p) p.disabled = !IA.falando; }
+function fecharTudo() { pararFala(); fecharAmplia(); pilha = []; layer.innerHTML = ""; document.body.style.overflow = ""; }
 function desenhaDet() {
   var d = pilha[pilha.length - 1]; document.body.style.overflow = "hidden";
   var path = pilha.length > 1 ? '<div class="path"><button id="volta">‹ ' + esc(pilha[pilha.length - 2].titulo) + "</button></div>" : '<div class="path">' + esc(nome(atual) || "Detalhamento") + "</div>";
@@ -2078,7 +2081,7 @@ if (window.claude && window.claude.use) {
     window.claude.use("permissions").then(function (pm) { IA.perm = pm; return pm ? pm.state("sample") : "unavailable"; })
       .then(function (st) { IA.motivo = st === "denied" ? "recusada" : "indisponivel"; iaStatus(); }, function () { IA.motivo = "indisponivel"; iaStatus(); }); });
   window.claude.use("dictation").then(function (d) { IA.dict = d; });
-  window.claude.use("tts").then(function (t) { IA.tts = t; });
+  window.claude.use("tts").then(function (t) { IA.tts = t; if (t && t.onState) t.onState(function (e) { IA.falando = !!(e && e.state && e.state !== "idle"); falaBotoes(); }); });
   window.claude.use("assets").then(function (a) { AST.api = a; });
   window.claude.use("downloads").then(function (x) { AST.dl = x; });
   window.claude.use("db").then(function (d) { if (d) { MP.db = d; DSP.db = d; TRM.db = d; mpCarregar(); mpRedesenha(); dspCarregar(); trmCarregar(); } });
@@ -2089,7 +2092,7 @@ function abrirDeIA(det) {
   pilha = [{ titulo: "Resposta do Assessor IA", volta: function () { abrirIA(aba); if (u) mostra.apply(null, u); } }, det]; desenhaDet();
 }
 function abrirIA(aba, pre) {
-  pilha = [];
+  pilha = []; pararFala();
   IA.aba = aba || "prontas"; document.body.style.overflow = "hidden";
   var sig = ATIVAS.indexOf(atual) >= 0 ? atual : "geral";
   layer.innerHTML = '<div class="scrim" id="scrim"></div><aside class="drawer" role="dialog" aria-modal="true" aria-label="Assessor IA"><header><div><div class="path">Assessor IA · base de demonstração de ' + MUN.nome + '</div><h2>Pergunte ao Gestor</h2></div><button class="x" id="dX" aria-label="Fechar">×</button></header>' +
@@ -2119,7 +2122,7 @@ function abrirIA(aba, pre) {
 }
 function temDet(g) { return !!(g && ((g.dados || []).some(function (x) { return x.det; }) || g.det)); }
 function telaResposta(q, corpo) {
-  var b = document.getElementById("iaBody"); if (!b) return null;
+  var b = document.getElementById("iaBody"); if (!b) return null; pararFala();
   var tabs = document.querySelector(".ia-tabs"); if (tabs) tabs.style.display = "none";
   b.innerHTML = '<div class="ans" id="iaOut"><div class="ans-q"><small>Sua pergunta</small><p>' + esc(q) + "</p></div>" + corpo + '<div class="ans-volta"><button class="btn pri" id="iaVolta">‹ Voltar às perguntas</button></div></div>';
   b.scrollTop = 0;
@@ -2129,11 +2132,12 @@ function telaResposta(q, corpo) {
 function mostra(q, t, g, fonte, extra, op) {
   CH = []; IA.ultima = [q, t, g, fonte, extra, op]; op = op || {};
   var acts = extra ? "" : '<div class="ra ia-acts" id="iaActs">' + iaActsHtml(q, op) + "</div>";
-  var o = telaResposta(q, '<div class="resp"><div class="rt">' + esc(t) + "</div>" + (g ? '<div style="margin-top:12px">' + grafico(Object.assign({}, g, { hint: temDet(g) ? "Toque numa barra ou limite para ver o detalhamento." : false })) + "</div>" : "") + '<div class="rs">' + esc(fonte) + "</div>" + (IA.tts ? '<div class="ra"><button class="mini" id="ouvir">Ouvir resposta</button></div>' : "") + acts + (extra || "") + "</div>");
+  var o = telaResposta(q, '<div class="resp"><div class="rt">' + esc(t) + "</div>" + (g ? '<div style="margin-top:12px">' + grafico(Object.assign({}, g, { hint: temDet(g) ? "Toque numa barra ou limite para ver o detalhamento." : false })) + "</div>" : "") + '<div class="rs">' + esc(fonte) + "</div>" + (IA.tts ? '<div class="ra"><button class="mini" id="ouvir">Ouvir resposta</button><button class="mini" id="pararFala" disabled aria-label="Parar a narração">■ Parar</button></div>' : "") + acts + (extra || "") + "</div>");
   if (!o) return;
   if (!extra) iaActsLigar(q, t, fonte, op);
   o.querySelectorAll("[data-ch]").forEach(function (el) { var d = CH[+el.dataset.ch]; if (!d) return; el.onclick = function () { abrirDeIA(typeof d === "function" ? d() : d); }; el.onkeydown = function (ev) { if (ev.key === "Enter") el.onclick(); }; });
-  var ou = document.getElementById("ouvir"); if (ou) ou.onclick = function () { IA.tts.speak(t.slice(0, 1900), { language: "pt-BR" }).catch(function () {}); };
+  var ou = document.getElementById("ouvir"); if (ou) ou.onclick = function () { IA.falando = true; falaBotoes(); IA.tts.speak(t.slice(0, 1900), { language: "pt-BR" }).catch(function () {}).then(function () { if (!IA.tts.onState) { IA.falando = false; falaBotoes(); } }); };
+  var pf = document.getElementById("pararFala"); if (pf) pf.onclick = pararFala;
 }
 /* ---------- ações abaixo de cada resposta do Assessor IA: Despachar e Salvar nas perguntas prontas ---------- */
 function mpAchar(q) { var k = semAcento(q).replace(/\s+/g, " ").trim(); for (var i = 0; i < MP.itens.length; i++) if (semAcento(MP.itens[i].q).replace(/\s+/g, " ").trim() === k) return i; return -1; }
