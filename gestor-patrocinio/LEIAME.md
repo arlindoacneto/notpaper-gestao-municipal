@@ -42,6 +42,8 @@ A pergunta livre e a conversa contínua funcionam na versão publicada no claude
 Fora do claude.ai (por exemplo, no GitHub Pages) a página usa o plano B: responde pelas perguntas planejadas, sem IA livre.
 As 5 primeiras perguntas prontas do Prefeito são as do roteiro de demonstração (arrecadação até outubro, impostos mês a mês, pessoal e LRF, aplicação em saúde, UBS por bairro). As respostas vêm embutidas, com os números do SICONFI e o selo de simulado onde couber, e funcionam sem IA. Quem já tinha lista salva recebe as 5 uma única vez, no topo.
 
+**UBS (conferido em 09/12/2026):** 19 UBS no mapa. 17 são fixas e estão no CNES como Unidade Básica de Saúde (fonte: espelho público do CNES em cebes.com.br), e 2 são itinerantes listadas no site da Prefeitura (Salitre de Minas e São Benedito). Quatro UBS do CNES faltavam no cadastro inicial e foram incluídas com o endereço do CNES e posição aproximada no centro do bairro: Dr. Walter Pereira Nunes (Nações, CNES 8202524), Jardim Sul (2901927), Dr. Carlos Cesar de Faria (Congonhas, 8243212) e CIAS Dr. José Figueiredo (Serra Negra, 2196409). O CNES lista ainda a Penitenciária e o CIAAP como unidade básica; não são UBS da rede municipal e ficaram de fora.
+
 Uma resposta livre pode ser guardada com **☆ Salvar nas perguntas prontas**: ela abre na hora, mesmo sem IA, e entra no lugar de um erro da IA.
 Toda resposta tem **Despachar a partir desta resposta** e, com voz ligada, **Ouvir** e **Parar**.
 
