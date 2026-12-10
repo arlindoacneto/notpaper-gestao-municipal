@@ -2478,10 +2478,23 @@ function perguntar(qx) {
   });
 }
 var rec = null;
+function dictMsg(c, quem) {
+  if (quem === "pessoa" || quem === "silencio") return "Não ouvi nenhuma palavra. Fale mais perto do microfone e tente de novo.";
+  var m = { not_granted: "O microfone está bloqueado para esta página. Clique no cadeado ao lado do endereço › Microfone › Permitir, e no menu da página › Permissões ligue o Ditado. Depois toque em Falar.",
+    dismissed: "A pergunta de permissão foi fechada sem resposta. Toque em Falar e escolha Permitir.",
+    unavailable: "O ditado não está disponível nesta conta ou neste navegador. Use o Chrome ou o Edge no computador, ou digite a pergunta.",
+    rate_limited: "O microfone está em uso por outro ditado (talvez no chat do Claude). Aguarde alguns segundos e toque em Falar.",
+    upstream_error: "O microfone ou o serviço de voz falhou. Confira se o microfone está ligado e tente de novo.",
+    hidden: "O ditado parou porque a janela saiu da tela. Toque em Falar de novo.",
+    viewer_stopped: "Ditado encerrado no botão Parar do Claude.",
+    stopped: "Ditado encerrado.", time_limit: "O ditado chegou ao limite de tempo. Toque em Falar de novo.",
+    no_gesture: "Toque de novo em Falar.", invalid_argument: "Falha ao iniciar o ditado. Toque em Falar de novo." }[c];
+  return (m || "Não foi possível usar o microfone.") + (c ? " (código: " + c + ")" : "");
+}
 function falar() {
   var b = document.getElementById("mic"), inp = document.getElementById("qIn"), note = document.getElementById("iaNote");
   /* grava até a pessoa tocar em Parar ou ficar 3,5 s em silêncio depois de falar; não corta a frase na primeira pausa */
-  var SIL = 3500, ESPERA = 10000;
+  var SIL = 3500, ESPERA = 15000;
   if (IA.dict) {
     var D = IA.dict;
     if (D.active()) { IA.falaFim = "pessoa"; clearTimeout(IA.falaT); D.stop(); return; }
@@ -2489,23 +2502,25 @@ function falar() {
     IA.falaFim = ""; IA.falaTxt = base;
     function el(id) { return document.getElementById(id); }
     function junta(extra) { var t = (IA.falaTxt + " " + (extra || "")).replace(/\s+/g, " ").trim(); var i = el("qIn"); if (i) i.value = t; return t; }
-    function silencio(ms) { clearTimeout(IA.falaT); IA.falaT = setTimeout(function () { if (D.active()) { IA.falaFim = "silencio"; D.stop(); } }, ms); }
+    function silencio(ms) { clearTimeout(IA.falaT); IA.falaT = setTimeout(function () { if (IA.dictEst === "listening") { IA.falaFim = "silencio"; D.stop(); } }, ms); }
     if (!IA.dictLigado) { IA.dictLigado = true;
       D.onFinal(function (e) { if (!e || !e.text) return; IA.falaTxt = (IA.falaTxt + " " + e.text).replace(/\s+/g, " ").trim(); junta(""); silencio(SIL); });
       D.onPartial(function (e) { if (!e || !e.text) return; junta(e.text); var n = el("iaNote"); if (n) n.textContent = "Ouvindo… toque em Parar quando terminar."; silencio(SIL); });
-      D.onState(function (e) { var m = el("mic"), n = el("iaNote"), i = el("qIn"); var ouvindo = e.state !== "idle";
+      D.onState(function (e) { var m = el("mic"), n = el("iaNote"), i = el("qIn"); var ouvindo = e.state !== "idle"; IA.dictEst = e.state;
         if (m) { m.classList.toggle("live", ouvindo); m.lastChild.textContent = ouvindo ? "Parar" : "Falar"; }
+        if (e.state === "starting" && n) n.textContent = "Abrindo o microfone… se o navegador perguntar, toque em Permitir.";
+        if (e.state === "listening") { if (n) n.textContent = "Ouvindo… fale a pergunta. Toque em Parar quando terminar."; silencio(ESPERA); }
         if (ouvindo) return;
         clearTimeout(IA.falaT); var quem = IA.falaFim; IA.falaFim = "";
         var tem = i && i.value.trim();
         if (tem && (quem === "pessoa" || quem === "silencio")) { if (n) n.textContent = "Entendi. Buscando a resposta…"; perguntar(); return; }
-        if (n) n.textContent = tem ? "O microfone parou. Toque em Falar para continuar a frase, ou em Perguntar." : ({ not_granted: "O microfone não foi autorizado.", unavailable: "Ditado indisponível neste aparelho. Digite a pergunta.", upstream_error: "Falha no microfone. Tente de novo." }[e.reason] || "Não ouvi nada. Toque em Falar e fale a pergunta.");
+        if (n) n.textContent = tem && quem ? "O microfone parou. Toque em Falar para continuar a frase, ou em Perguntar." : dictMsg(e.reason, quem);
       });
     }
-    var p = D.start({ language: "pt-BR" });
-    note.textContent = "Ouvindo… fale com calma. Toque em Parar quando terminar.";
-    silencio(ESPERA);
-    p.catch(function (e) { clearTimeout(IA.falaT); note.textContent = { not_granted: "O microfone não foi autorizado. Digite a pergunta.", unavailable: "Ditado indisponível neste aparelho. Digite a pergunta.", no_gesture: "Toque de novo em Falar." }[e && e.code] || "Não foi possível usar o microfone."; });
+    if (IA.dictLang === undefined) IA.dictLang = "pt-BR";
+    var p = D.start(IA.dictLang ? { language: IA.dictLang } : {});
+    note.textContent = "Abrindo o microfone… se o navegador perguntar, toque em Permitir.";
+    p.catch(function (e) { clearTimeout(IA.falaT); var c = e && e.code; if (c === "unavailable") IA.dictLang = IA.dictLang === "pt-BR" ? "pt" : null; var n = el("iaNote"); if (n) n.textContent = dictMsg(c, IA.falaFim); });
     return;
   }
   var R = window.SpeechRecognition || window.webkitSpeechRecognition; if (!R) return;
