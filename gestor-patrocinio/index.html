@@ -166,6 +166,8 @@ tr.tot td { font-weight: 700; border-top: 2px solid var(--ink); border-bottom: 0
 .resp .rt { font-size: 16.5px; line-height: 1.5; white-space: pre-wrap; }
 .resp .rs { margin-top: 10px; font-size: 12.5px; color: var(--muted); }
 .resp .ra { margin-top: 12px; display: flex; gap: 8px; flex-wrap: wrap; }
+.resp .mini.salvar { border-color: var(--accent); color: var(--accent); }
+.resp .mini.salvar:disabled { border-color: var(--line); color: var(--muted); opacity: 1; }
 .note { margin: 10px 0 0; font-size: 13px; color: var(--muted); }
 .ia-stat:empty { display: none; }
 .ia-stat { margin: 10px 0 0; padding: 9px 12px; border-radius: 10px; font-size: 13.5px; line-height: 1.45; }
@@ -2322,14 +2324,16 @@ function telaResposta(q, corpo) {
   return document.getElementById("iaOut");
 }
 function mostra(q, t, g, fonte, extra) {
+  var sd = IA.salvar && IA.salvar.q === q ? IA.salvar : null; IA.salvar = null;
   CH = []; IA.ultima = [q, t, g, fonte, extra];
   IA.conv = IA.conv || []; var ult = IA.conv[IA.conv.length - 1]; if (!ult || ult.q !== q || ult.t !== t) { IA.conv.push({ q: q, t: t }); if (IA.conv.length > 12) IA.conv.shift(); }
-  var o = telaResposta(q, '<div class="resp"><div class="rt">' + simTag(esc(t).replace(/\((simulado|estimado)\)/g, "[$1]")) + "</div>" + (g ? '<div style="margin-top:12px">' + grafico(Object.assign({}, g, { hint: temDet(g) ? "Toque numa barra ou limite para ver o detalhamento." : false })) + "</div>" : "") + '<div class="rs">' + esc(fonte) + "</div>" + (IA.tts ? '<div class="ra"><button class="mini" id="ouvir">▶ Ouvir resposta</button><button class="mini" id="pararFala" hidden>■ Parar</button></div>' : "") + (extra || "") + '<div class="ra"><button class="mini" id="iaDesp">Despachar a partir desta resposta</button></div>' + "</div>" + seguirHtml());
+  var o = telaResposta(q, '<div class="resp"><div class="rt">' + simTag(esc(t).replace(/\((simulado|estimado)\)/g, "[$1]")) + "</div>" + (g ? '<div style="margin-top:12px">' + grafico(Object.assign({}, g, { hint: temDet(g) ? "Toque numa barra ou limite para ver o detalhamento." : false })) + "</div>" : "") + '<div class="rs">' + esc(fonte) + "</div>" + (extra || "") + '<div class="ra">' + (IA.tts ? '<button class="mini" id="ouvir">▶ Ouvir resposta</button><button class="mini" id="pararFala" hidden>■ Parar</button>' : "") + (/^Nesta versão eu respondo às perguntas planejadas/.test(t) ? "" : botaoSalvar(q, sd)) + '<button class="mini" id="iaDesp">Despachar a partir desta resposta</button></div>' + "</div>" + seguirHtml());
   if (!o) return;
   o.querySelectorAll("[data-ch]").forEach(function (el) { var d = CH[+el.dataset.ch]; if (!d) return; el.onclick = function () { abrirDeIA(typeof d === "function" ? d() : d); }; el.onkeydown = function (ev) { if (ev.key === "Enter") el.onclick(); }; });
   var ou = document.getElementById("ouvir"), pf = document.getElementById("pararFala");
   if (ou) ou.onclick = function () { pararFala(); falandoUI(true); IA.tts.speak(t.replace(/\[(simulado|estimado)\]/g, "($1)").slice(0, 1900), { language: "pt-BR" }).then(function () { falandoUI(false); }, function () { falandoUI(false); }); };
   if (pf) pf.onclick = pararFala;
+  ligaSalvar(q, sd);
   var dp = document.getElementById("iaDesp"); if (dp) dp.onclick = function () { var limpo = t.replace(/\[(simulado|estimado)\]/g, "($1)"), resumo = limpo.length > 700 ? limpo.slice(0, 697) + "…" : limpo;
     abrirDespacho({ providencia: "Analisar e dar andamento: " + q, resp: q + " " + limpo, prazo: "10 dias", contexto: "Pergunta ao Assessor IA: " + q + "\nResumo da resposta: " + resumo, lei: "", origem: "Assessor IA", fonte: fonte,
       dados: [["Pergunta ao Assessor IA", q, ""], ["Resposta", resumo, ""], ["Fonte da resposta", fonte, ""]] }); };
@@ -2378,6 +2382,16 @@ function grafIA(gr) { if (!gr || !Array.isArray(gr.rotulos) || !Array.isArray(gr
 function mpSalva(q) { var n = semAcento(q).trim(); return MP.itens.filter(function (x) { return x.t && semAcento(x.q).trim() === n; })[0] || null; }
 function mostraSalva(x, aviso) { mostra(x.q, x.t, grafIA(x.gr), (aviso ? aviso + " · " : "") + "Resposta da IA salva em " + (x.em || "—") + " · " + (x.fonte || "base do Gestor"), IA.sample ? '<div class="ra"><button class="mini" id="iaDeNovo">Perguntar de novo à IA (resposta atualizada)</button></div>' : "");
   var b = document.getElementById("iaDeNovo"); if (b) b.onclick = function () { IA.conv = []; perguntar(x.q); }; }
+function naLista(q) { var k = semAcento(q).trim(); return MP.itens.filter(function (x) { return semAcento(x.q).trim() === k; })[0] || null; }
+function botaoSalvar(q, sd) { var x = naLista(q);
+  if (sd) return '<button class="mini salvar" id="iaSalvar">' + (x && x.t ? "↻ Atualizar a resposta salva nas perguntas prontas" : "☆ Salvar nas perguntas prontas") + "</button>";
+  return x ? '<button class="mini salvar" id="iaSalvar" disabled>✓ Já está nas perguntas prontas</button>' : '<button class="mini salvar" id="iaSalvar">☆ Salvar nas perguntas prontas</button>'; }
+function ligaSalvar(q, sd) { if (sd) { ligaSalvarIA(sd.q, sd.t, sd.gr, sd.fonte); return; }
+  var b = document.getElementById("iaSalvar"); if (!b || b.disabled) return;
+  b.onclick = function () { if (naLista(q)) return; var n = MP.itens.slice();
+    if (n.length >= 30) { toast("A lista tem o máximo de 30 perguntas. Exclua uma para salvar esta."); return; }
+    n.push({ id: "s" + Date.now().toString(36), q: q.slice(0, 200) }); mpSalvar(n);
+    b.textContent = "✓ Salva nas perguntas prontas"; b.disabled = true; toast("Pergunta salva nas perguntas prontas. Ela responde com os dados do Gestor, mesmo sem IA."); }; }
 function botaoSalvarIA(q, t, gr, fonte) { var ja = mpSalva(q);
   return '<div class="ra"><button class="mini" id="iaSalvar">' + (ja ? "Atualizar a resposta salva nas perguntas prontas" : "☆ Salvar nas perguntas prontas") + "</button></div>"; }
 function ligaSalvarIA(q, t, gr, fonte) { var b = document.getElementById("iaSalvar"); if (!b) return; b.onclick = function () {
@@ -2469,7 +2483,7 @@ function perguntar(qx) {
       g = r.grafico.tipo === "colunas" ? { tipo: "colunas", f: f, rotulos: r.grafico.rotulos.map(String), series: [{ nome: r.grafico.titulo || "Valor", cor: "var(--accent)", valores: vals }] } : { tipo: "barras", f: f, lw: 190, dados: r.grafico.rotulos.map(function (x, i) { return { rotulo: String(x), valor: vals[i] }; }) };
     }
     var tx = String((r && r.resposta) || "Sem resposta."), fo = (r && r.fora_da_base ? "Fora da base de demonstração · " : "Resposta gerada pela IA · ") + "Fonte: " + String((r && r.fonte) || "base de demonstração"), gr = g && r && r.grafico ? { tipo: r.grafico.tipo, titulo: r.grafico.titulo, rotulos: r.grafico.rotulos, valores: r.grafico.valores, unidade: r.grafico.unidade } : null;
-    mostra(q, tx, g, fo, r && r.resposta ? botaoSalvarIA(q, tx, gr, fo) : ""); ligaSalvarIA(q, tx, gr, fo);
+    IA.salvar = r && r.resposta ? { q: q, t: tx, gr: gr, fonte: fo } : null; mostra(q, tx, g, fo, "");
   }).catch(function (e) {
     if (meu !== IA.seq) return;
     var msg = { cancelled: "Pergunta cancelada.", not_granted: "O uso da IA não foi autorizado nesta página. Use as perguntas prontas.", rate_limited: "Muitas perguntas seguidas. Aguarde um minuto e tente de novo.", invalid_json: "A IA respondeu fora do formato. Tente reformular a pergunta.", session_expired: "Sua sessão do claude.ai expirou. Entre de novo.", sampling_disabled: "A IA não está disponível para esta conta." }[e && e.code] || "Não foi possível responder agora. Tente de novo.";
