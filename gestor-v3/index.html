@@ -121,6 +121,7 @@ tr.tot td { font-weight: 700; border-top: 2px solid var(--ink); border-bottom: 0
 .brief button:hover { border-color: var(--accent); }
 .brief i { width: 14px; height: 14px; border-radius: 50%; background: var(--lv); }
 .brief em { font-style: normal; font: 600 12px var(--f-body); color: var(--muted); white-space: nowrap; }
+@media (max-width: 560px) { .brief button { grid-template-columns: 14px minmax(0,1fr); row-gap: 6px; padding: 12px 14px; } .brief em { grid-column: 2; white-space: normal; } }
 .eixo-h { margin: 30px 0 10px; font: 600 13px var(--f-body); letter-spacing: 1.5px; text-transform: uppercase; color: var(--muted); }
 .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
 .card { text-align: left; padding: 14px 16px; border-radius: 13px; border: 1px solid var(--line); background: var(--surface); display: flex; flex-direction: column; gap: 6px; min-height: 128px; }
@@ -176,6 +177,24 @@ tr.tot td { font-weight: 700; border-top: 2px solid var(--ink); border-bottom: 0
 .ia-stat.ok { background: color-mix(in srgb, var(--accent) 12%, transparent); color: var(--ink); }
 .ia-stat.off { background: color-mix(in srgb, #E8A33D 18%, transparent); color: var(--ink); }
 .ia-stat .mini { margin-left: 6px; }
+.ia-pt { padding: 0 14px; gap: 8px; font-size: 14px; white-space: nowrap; }
+.ia-pt i { width: 11px; height: 11px; border-radius: 50%; background: #9AA3B2; flex: none; }
+.ia-pt.on { border-color: color-mix(in srgb, #F5C400 65%, var(--line)); }
+.ia-pt.on i { background: #F5C400; box-shadow: 0 0 0 3px color-mix(in srgb, #F5C400 35%, transparent); }
+.ia-pt.off { border-color: color-mix(in srgb, #E5484D 60%, var(--line)); }
+.ia-pt.off i { background: #E5484D; box-shadow: 0 0 0 3px color-mix(in srgb, #E5484D 28%, transparent); }
+.ia-pt.wait i { animation: iaPulso 1.1s ease-in-out infinite; }
+@keyframes iaPulso { 50% { opacity: .25; } }
+.parar-b { border-color: #E5484D; color: #C9353A; }
+.parar-b svg rect { fill: currentColor; stroke: none; }
+.parar-b[hidden] { display: none; }
+body.falando #prontasB { padding: 0 12px; } body.falando #prontasB .lbl-txt { display: none; }
+@media (max-width: 520px) { body.falando #prontasB { display: none; } }
+@media (max-width: 1280px) { #prontasB .lbl-txt, #voltarB .lbl-txt { display: none; } #prontasB, #voltarB { padding: 0 12px; } body.falando .top .pill { display: none; } }
+@media (max-width: 1200px) { .ia-pt .lbl-txt { display: none; } .ia-pt { padding: 0 12px; } }
+@media (max-width: 1100px) { .top .pill { display: none; } }
+@media (max-width: 1000px) { #iaB .lbl-txt, .parar-b .lbl-txt { display: none; } #iaB, .parar-b { padding: 0 12px; } }
+@media (max-width: 520px) { .ia-pt { display: none; } #iaB { position: relative; } body[data-ia] #iaB::after { content: ""; position: absolute; top: -4px; right: -4px; width: 13px; height: 13px; border-radius: 50%; border: 2px solid var(--bg); background: #E5484D; } body[data-ia="on"] #iaB::after { background: #F5C400; } body[data-ia="wait"] #iaB::after { background: #9AA3B2; } }
 .btn, .pill { white-space: nowrap; flex: 0 0 auto; }
 .card .big strong { white-space: nowrap; }
 @media (max-width: 1280px) { .perfil > span { display: none; } }
@@ -201,6 +220,14 @@ tr.tot td { font-weight: 700; border-top: 2px solid var(--ink); border-bottom: 0
 .ans-q small { display: block; font: 600 11.5px var(--f-body); letter-spacing: 1.4px; text-transform: uppercase; opacity: .85; }
 .ans-q p { margin: 4px 0 0; font: 600 19px/1.35 var(--f-display); }
 .ans .resp { margin-top: 14px; }
+.hist { margin: 0 0 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+.hist summary { cursor: pointer; padding: 10px 14px; font: 600 13.5px var(--f-body); color: var(--muted, inherit); }
+.hist ol { margin: 0; padding: 0 14px 12px 32px; display: grid; gap: 10px; }
+.hist li b { display: block; font-weight: 700; }
+.hist li span { display: block; font-size: 14px; line-height: 1.45; opacity: .85; }
+.seguir { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line); }
+.seguir h4 { margin: 0 0 8px; font: 700 15px var(--f-display); }
+.seguir .note { margin: 8px 0 0; }
 .ans .rt { font-size: 17px; line-height: 1.6; }
 .ans-volta { margin-top: 20px; padding-bottom: 8px; }
 .ans-volta .btn { width: 100%; min-height: 52px; font-size: 16px; }
@@ -394,6 +421,9 @@ svg.mapa .hit:hover .m-eq, svg.mapa .hit:hover .m-ob, svg.mapa .hit:hover .m-lc 
 .amplia .papel { max-width: 820px; }
 @media (max-width: 560px) { .papel { padding: 20px 16px 16px; } .papel dl { grid-template-columns: 1fr; } .papel dt { border-bottom: 0; padding-bottom: 0; color: #5B6475; } .autos-st { padding: 10px; } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+.demo-faixa { margin: 0; padding: 6px 28px; font-size: 12.5px; color: #5B6475; background: #F1F3F6; border-bottom: 1px solid var(--line); }
+.demo-faixa b { color: #3B4252; font-weight: 600; }
+@media (max-width: 520px) { .demo-faixa { padding: 6px 16px; } }
 </style>
 
 <div class="app">
@@ -404,11 +434,14 @@ svg.mapa .hit:hover .m-eq, svg.mapa .hit:hover .m-ob, svg.mapa .hit:hover .m-lc 
       <button class="btn menu-b" id="menuB" aria-label="Abrir menu"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
       <div class="crumb" id="crumb"></div>
       <div class="sp"></div>
+      <button class="btn ia-pt wait" id="iaPt" type="button" aria-live="polite" title="Verificando a IA…"><i aria-hidden="true"></i><span class="lbl-txt" id="iaPtTxt">Verificando IA</span></button>
       <span class="pill" title="Todos os números desta demonstração são fictícios">Dados fictícios</span>
       <label class="perfil"><span class="lbl-txt">Ver como</span><select id="perfilSel" aria-label="Ver como (perfil)"></select></label>
       <button class="btn" id="prontasB"><svg viewBox="0 0 24 24"><path d="M9 5h11M9 12h11M9 19h11M4 5h.01M4 12h.01M4 19h.01"/></svg><span class="lbl-txt">Perguntas prontas</span></button>
       <button class="btn pri" id="iaB"><svg viewBox="0 0 24 24"><path d="M12 3a7 7 0 0 1 7 7c0 3-2 5-4 6v3H9v-3c-2-1-4-3-4-6a7 7 0 0 1 7-7z"/><path d="M9 21h6"/></svg><span class="lbl-txt">Pergunte à IA</span></button>
+      <button class="btn parar-b" id="pararB" type="button" hidden aria-label="Parar a leitura da resposta" title="Parar a leitura da resposta"><svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></svg><span class="lbl-txt">Parar</span></button>
     </div>
+    <p class="demo-faixa" id="demoFaixa" role="note"><b>Base de demonstração</b> · município, pessoas e números fictícios, criados para simulação. Nenhum dado real.</p>
     <main class="wrap" id="view"></main>
   </div>
 </div>
@@ -1566,7 +1599,7 @@ var pilha = [];
 function voltarDet() { pilha.pop(); var topo = pilha[pilha.length - 1]; if (topo && topo.volta) { var f = topo.volta; pilha = []; f(); } else if (pilha.length) desenhaDet(); else fecharTudo(); }
 function abrir(det) { if (!det) return; pilha.push(det); desenhaDet(); }
 function pararFala() { if (typeof IA === "undefined" || !IA) return; if (IA.tts && IA.tts.stop) { try { IA.tts.stop(); } catch (x) {} } IA.falando = false; falaBotoes(); }
-function falaBotoes() { var o = document.getElementById("ouvir"), p = document.getElementById("pararFala"); if (o) o.textContent = IA.falando ? "Ouvindo…" : "Ouvir resposta"; if (p) p.disabled = !IA.falando; }
+function falaBotoes() { var o = document.getElementById("ouvir"), p = document.getElementById("pararFala"), pb = document.getElementById("pararB"); if (o) o.textContent = IA.falando ? "Ouvindo…" : "Ouvir resposta"; if (p) p.disabled = !IA.falando; if (pb) pb.hidden = !IA.falando; document.body.classList.toggle("falando", !!IA.falando); }
 function fecharTudo() { pararFala(); fecharAmplia(); pilha = []; layer.innerHTML = ""; document.body.style.overflow = ""; }
 function desenhaDet() {
   var d = pilha[pilha.length - 1]; document.body.style.overflow = "hidden";
@@ -2070,7 +2103,17 @@ var IA_MSG = {
   recusada: "A IA foi recusada para esta página. Toque em “Reativar a IA”, ligue a permissão e recarregue a página.",
   indisponivel: "A IA não está disponível nesta visualização: conta fora da organização dona da página, app de celular ou conta sem acesso à IA. Abra no navegador do computador, logado na conta dona da página."
 };
+function iaPonto() {
+  var p = document.getElementById("iaPt"), t = document.getElementById("iaPtTxt"); if (!p) return;
+  var on = !!IA.sample, wait = !on && IA.motivo === "aguardando";
+  document.body.setAttribute("data-ia", on ? "on" : wait ? "wait" : "off");
+  p.className = "btn ia-pt " + (on ? "on" : wait ? "wait" : "off");
+  t.textContent = on ? "IA ligada" : wait ? "Verificando IA" : "IA desligada";
+  var dica = on ? "IA conectada: responde qualquer pergunta com os dados desta base." : (IA_MSG[IA.motivo] || IA_MSG.indisponivel);
+  p.title = dica; p.setAttribute("aria-label", t.textContent + ". " + dica);
+}
 function iaStatus() {
+  iaPonto();
   var b = document.getElementById("iaStat"); if (!b) return;
   if (IA.sample) { b.className = "ia-stat ok"; b.innerHTML = "✨ IA ligada: responde qualquer pergunta com os dados desta base."; var n = document.getElementById("iaNote"); if (n && /cópia pública|IA livre|pergunta planejada/.test(n.textContent)) n.textContent = "A resposta usa somente os dados desta base de demonstração."; return; }
   b.className = "ia-stat off"; b.innerHTML = esc(IA_MSG[IA.motivo] || IA_MSG.indisponivel) + (IA.motivo === "recusada" && IA.perm ? ' <button type="button" class="mini" id="iaReat">Reativar a IA</button>' : "");
@@ -2082,11 +2125,15 @@ if (window.claude && window.claude.use) {
     window.claude.use("permissions").then(function (pm) { IA.perm = pm; return pm ? pm.state("sample") : "unavailable"; })
       .then(function (st) { IA.motivo = st === "denied" ? "recusada" : "indisponivel"; iaStatus(); }, function () { IA.motivo = "indisponivel"; iaStatus(); }); });
   window.claude.use("dictation").then(function (d) { IA.dict = d; });
-  window.claude.use("tts").then(function (t) { IA.tts = t; if (t && t.onState) t.onState(function (e) { IA.falando = !!(e && e.state && e.state !== "idle"); falaBotoes(); }); });
+  window.claude.use("tts").then(function (t) { IA.tts = t;
+    if (t && t.onState) t.onState(function (e) { IA.falando = !!(e && (e.state === "speaking" || e.state === "paused")); falaBotoes(); }); });
   window.claude.use("assets").then(function (a) { AST.api = a; });
   window.claude.use("downloads").then(function (x) { AST.dl = x; });
   window.claude.use("db").then(function (d) { if (d) { MP.db = d; DSP.db = d; TRM.db = d; mpCarregar(); mpRedesenha(); dspCarregar(); trmCarregar(); } });
 }
+iaPonto();
+document.getElementById("iaPt").onclick = function () { abrirIA("livre"); };
+document.getElementById("pararB").onclick = function () { pararFala(); };
 function abrirDeIA(det) {
   if (!det) return;
   var u = IA.ultima, aba = IA.aba;
@@ -2107,7 +2154,7 @@ function abrirIA(aba, pre) {
     b.innerHTML = '<p class="lead">Respostas calculadas na hora a partir da base. Comece pelas suas perguntas padrão.</p><div class="qlist"><div id="mpBox">' + mpHtml() + "</div>" + grupos.map(function (g, gi) { return "<h4>Planejadas · " + esc(g[0]) + "</h4>" + g[1].map(function (p, i) { return '<div class="q-row"><button data-g="' + gi + '" data-i="' + i + '">' + esc(p.q) + '</button><button class="mini" data-add-g="' + gi + '" data-add-i="' + i + '" aria-label="Tornar padrão" title="Tornar padrão">+</button></div>'; }).join(""); }).join("") + '</div><div id="iaOut"></div>' + mpNota();
     mpBind();
     b.querySelectorAll("[data-add-g]").forEach(function (x) { x.onclick = function () { var q = grupos[+x.dataset.addG][1][+x.dataset.addI].q; if (MP.itens.some(function (y) { return y.q === q; })) { toast("Essa pergunta já é padrão."); return; } mpSalvar(MP.itens.concat([{ id: "q" + Date.now().toString(36), q: q }])); toast("Pergunta incluída como padrão."); }; });
-    b.querySelectorAll(".qlist [data-g]").forEach(function (x) { x.onclick = function () { var p = grupos[+x.dataset.g][1][+x.dataset.i], r = p.a(); mostra(p.q, r.t || "Nada a apontar nesta base.", r.g, "Resposta planejada · calculada da base de demonstração"); }; });
+    b.querySelectorAll(".qlist [data-g]").forEach(function (x) { x.onclick = function () { var p = grupos[+x.dataset.g][1][+x.dataset.i], r = p.a(); IA.conv = []; mostra(p.q, r.t || "Nada a apontar nesta base.", r.g, "Resposta planejada · calculada da base de demonstração"); }; });
   } else {
     var micOk = !!IA.dict || (!!(window.SpeechRecognition || window.webkitSpeechRecognition) && window.top === window);
     b.innerHTML = '<p class="lead">Pergunte com suas palavras sobre orçamento, receitas, limites, licitações, contratos, obras, filas da saúde ou zeladoria.</p>' +
@@ -2122,23 +2169,42 @@ function abrirIA(aba, pre) {
   }
 }
 function temDet(g) { return !!(g && ((g.dados || []).some(function (x) { return x.det; }) || g.det)); }
+function histHtml(q) {
+  var h = (IA.conv || []).slice(); if (h.length && h[h.length - 1].q === q) h.pop(); if (!h.length) return "";
+  return '<details class="hist"' + (h.length <= 2 ? " open" : "") + '><summary>Conversa até aqui · ' + h.length + (h.length === 1 ? " pergunta" : " perguntas") + '</summary><ol>' + h.map(function (x) { return "<li><b>" + esc(x.q) + "</b><span>" + esc(x.t.length > 320 ? x.t.slice(0, 317) + "…" : x.t) + "</span></li>"; }).join("") + "</ol></details>";
+}
+function seguirHtml() {
+  var micOk = !!IA.dict || (!!(window.SpeechRecognition || window.webkitSpeechRecognition) && window.top === window);
+  return '<div class="seguir"><h4>Continue a análise</h4><div class="ask"><textarea id="qIn" data-seguir="1" aria-label="Continue a conversa" placeholder="Ex.: Detalhe por mês. Mostre só a Saúde. Por que caiu? Compare com o ano passado."></textarea>' +
+    '<div style="display:flex;flex-direction:column;gap:8px">' + (micOk ? '<button class="btn mic" id="mic"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>Falar</button>' : "") + '<button class="btn pri" id="qGo">Enviar</button></div></div>' +
+    '<p class="note" id="iaNote">' + (IA.sample ? "A IA lembra as perguntas e respostas anteriores desta conversa." : "Nesta cópia sem IA, cada pergunta é respondida sozinha, sem lembrar as anteriores.") + "</p></div>";
+}
+function seguirBind() {
+  var go = document.getElementById("qGo"), inp = document.getElementById("qIn"); if (!go || !inp || !inp.getAttribute("data-seguir")) return;
+  go.onclick = function () { perguntar(); };
+  inp.onkeydown = function (ev) { if (ev.key === "Enter" && !ev.shiftKey) { ev.preventDefault(); perguntar(); } };
+  var m = document.getElementById("mic"); if (m) m.onclick = falar;
+}
 function telaResposta(q, corpo) {
   var b = document.getElementById("iaBody"); if (!b) return null; pararFala();
   var tabs = document.querySelector(".ia-tabs"); if (tabs) tabs.style.display = "none";
-  b.innerHTML = '<div class="ans" id="iaOut"><div class="ans-q"><small>Sua pergunta</small><p>' + esc(q) + "</p></div>" + corpo + '<div class="ans-volta"><button class="btn pri" id="iaVolta">‹ Voltar às perguntas</button></div></div>';
+  b.innerHTML = '<div class="ans" id="iaOut">' + histHtml(q) + '<div class="ans-q"><small>' + (IA.conv && IA.conv.length && !(IA.conv.length === 1 && IA.conv[0].q === q) ? "Continuando a análise" : "Sua pergunta") + '</small><p>' + esc(q) + "</p></div>" + corpo + '<div class="ans-volta"><button class="btn pri" id="iaVolta">‹ Voltar às perguntas</button></div></div>';
   b.scrollTop = 0;
   document.getElementById("iaVolta").onclick = function () { IA.seq++; if (ctl) { try { ctl.abort(); } catch (x) {} } abrirIA(IA.aba); };
   return document.getElementById("iaOut");
 }
 function mostra(q, t, g, fonte, extra, op) {
   CH = []; IA.ultima = [q, t, g, fonte, extra, op]; op = op || {};
-  var acts = extra ? "" : '<div class="ra ia-acts" id="iaActs">' + iaActsHtml(q, op) + "</div>";
-  var o = telaResposta(q, '<div class="resp"><div class="rt">' + esc(t) + "</div>" + (g ? '<div style="margin-top:12px">' + grafico(Object.assign({}, g, { hint: temDet(g) ? "Toque numa barra ou limite para ver o detalhamento." : false })) + "</div>" : "") + '<div class="rs">' + esc(fonte) + "</div>" + (IA.tts ? '<div class="ra"><button class="mini" id="ouvir">Ouvir resposta</button><button class="mini" id="pararFala" disabled aria-label="Parar a narração">■ Parar</button></div>' : "") + acts + (extra || "") + "</div>");
+  IA.conv = IA.conv || []; var ult = IA.conv[IA.conv.length - 1]; if (!ult || ult.q !== q || ult.t !== t) { IA.conv.push({ q: q, t: t }); if (IA.conv.length > 12) IA.conv.shift(); }
+  op.semResp = /^(Nesta versão eu respondo às perguntas planejadas|Entendi o assunto, mas há mais de uma)/.test(t);
+  var acts = '<div class="ra ia-acts" id="iaActs">' + iaActsHtml(q, op) + "</div>";
+  var o = telaResposta(q, '<div class="resp"><div class="rt">' + esc(t) + "</div>" + (g ? '<div style="margin-top:12px">' + grafico(Object.assign({}, g, { hint: temDet(g) ? "Toque numa barra ou limite para ver o detalhamento." : false })) + "</div>" : "") + '<div class="rs">' + esc(fonte) + "</div>" + (IA.tts ? '<div class="ra"><button class="mini" id="ouvir">Ouvir resposta</button><button class="mini" id="pararFala" disabled aria-label="Parar a narração">■ Parar</button></div>' : "") + (extra || "") + acts + "</div>" + seguirHtml());
   if (!o) return;
-  if (!extra) iaActsLigar(q, t, fonte, op);
+  iaActsLigar(q, t, fonte, op);
   o.querySelectorAll("[data-ch]").forEach(function (el) { var d = CH[+el.dataset.ch]; if (!d) return; el.onclick = function () { abrirDeIA(typeof d === "function" ? d() : d); }; el.onkeydown = function (ev) { if (ev.key === "Enter") el.onclick(); }; });
   var ou = document.getElementById("ouvir"); if (ou) ou.onclick = function () { IA.falando = true; falaBotoes(); IA.tts.speak(t.slice(0, 1900), { language: "pt-BR" }).catch(function () {}).then(function () { if (!IA.tts.onState) { IA.falando = false; falaBotoes(); } }); };
   var pf = document.getElementById("pararFala"); if (pf) pf.onclick = pararFala;
+  seguirBind();
 }
 /* ---------- ações abaixo de cada resposta do Assessor IA: Despachar e Salvar nas perguntas prontas ---------- */
 function mpAchar(q) { var k = semAcento(q).replace(/\s+/g, " ").trim(); for (var i = 0; i < MP.itens.length; i++) if (semAcento(MP.itens[i].q).replace(/\s+/g, " ").trim() === k) return i; return -1; }
@@ -2147,7 +2213,7 @@ function iaActsHtml(q, op) {
   if (MP.perfil !== PERFIL) mpCarregar();
   var i = mpAchar(q), salva = i >= 0;
   return '<button class="mini pri" id="iaDesp">Despachar</button>' +
-    (salva ? '<span class="ok-salva">✓ Está nas perguntas prontas' + (MP.itens[i].r ? " com a resposta salva" : "") + '</span><button class="mini" id="iaRem">Remover das prontas</button>'
+    (op.semResp ? "" : salva ? '<span class="ok-salva">✓ Está nas perguntas prontas' + (MP.itens[i].r ? " com a resposta salva" : "") + '</span><button class="mini" id="iaRem">Remover das prontas</button>'
       : '<button class="mini" id="iaSalvar">Salvar nas perguntas prontas</button>');
 }
 function iaActsLigar(q, t, fonte, op) {
@@ -2277,6 +2343,8 @@ function mpNota() { return '<p class="nota" id="mpNota"><b>Orientação:</b> cad
 var ctl = null;
 function perguntar(qx) {
   var inp = document.getElementById("qIn"), q = (typeof qx === "string" ? qx : (inp && inp.value) || "").trim(); if (!q) return;
+  var seg = typeof qx !== "string" && inp && inp.getAttribute("data-seguir") === "1"; if (!seg) IA.conv = [];
+  var hist = (IA.conv || []).slice(-6);
   var nt = document.getElementById("iaNote"); if (nt && /^(Entendi|Ouvindo)/.test(nt.textContent)) nt.textContent = "";
   if (!IA.sample) { var sv0 = mpSalvaDe(q); if (sv0) mostraSalva(sv0, "IA indisponível agora."); else responderLocal(q); return; }
   var meu = ++IA.seq;
@@ -2287,6 +2355,7 @@ function perguntar(qx) {
     "Responda SOMENTE com base nos dados JSON abaixo (demonstração fictícia do município de " + MUN.nome + ", posição " + POS_TXT + "). Valores em reais.\n" +
     "Regras: 1) Responda em português do Brasil, de forma dissertativa e simples: a primeira frase traz a resposta direta com o número que importa; depois explique em 1 a 3 parágrafos curtos o que o número significa, de onde vem e o que merece atenção (use R$ x,x mi; percentuais com 1 casa; separe os parágrafos com uma linha em branco). 2) Faça as contas com cuidado a partir dos dados (some, compare, calcule percentuais) e confira antes de responder. 3) Se a pergunta pedir comparação, ranking ou evolução, inclua um gráfico. 4) Se o dado não existir na base, diga claramente que essa informação não está na base de demonstração e sugira o que ela contém; nunca invente números. 5) Indique a fonte (qual tabela da base).\n" +
     'Responda apenas com um JSON: {"resposta": string, "grafico": null ou {"tipo": "barras" ou "colunas", "titulo": string, "rotulos": [strings], "valores": [números], "unidade": "reais" | "percentual" | "quantidade"}, "fonte": string, "fora_da_base": boolean}\n\n' +
+    (hist.length ? "Esta pergunta continua a conversa abaixo: ela pode se referir às respostas anteriores (\"isso\", \"detalhe\", \"só da Saúde\", \"e no ano passado?\"). Use esse contexto para refinar, detalhar ou filtrar a análise, sem repetir o que já foi dito.\nCONVERSA ANTERIOR:\n" + hist.map(function (x, i) { return (i + 1) + ") P: " + x.q + "\n   R: " + x.t.slice(0, 1200); }).join("\n") + "\n\n" : "") +
     "PERGUNTA: " + q + "\n\nDADOS:\n" + JSON.stringify(baseIA());
   IA.sample.json(prompt, { signal: ctl.signal, modelTier: "default", effort: "low" }).then(function (r) {
     if (meu !== IA.seq) return;
@@ -2303,31 +2372,67 @@ function perguntar(qx) {
 var rec = null;
 function falar() {
   var b = document.getElementById("mic"), inp = document.getElementById("qIn"), note = document.getElementById("iaNote");
+  /* grava até a pessoa tocar em Parar ou ficar 3,5 s em silêncio depois de falar; não corta a frase na primeira pausa */
+  var SIL = 3500, ESPERA = 15000;
   if (IA.dict) {
-    if (IA.dict.active()) { IA.dict.stop(); return; }
-    var p = IA.dict.start({ language: "pt-BR" });
-    IA.dict.onFinal(function (e) { inp.value = (inp.value ? inp.value : "") + (inp.value ? e.text : e.text.replace(/^\s+/, "")); });
-    IA.dict.onPartial(function (e) { if (e.text) note.textContent = "Ouvindo: " + e.text; });
-    IA.dict.onState(function (e) { b.classList.toggle("live", e.state !== "idle"); b.lastChild.textContent = e.state === "idle" ? "Falar" : "Parar"; if (e.state === "idle") { note.textContent = inp.value ? "Entendi. Toque em Perguntar ou corrija o texto." : ({ not_granted: "O microfone não foi autorizado.", unavailable: "Ditado indisponível neste aparelho. Digite a pergunta.", upstream_error: "Falha no microfone. Tente de novo." }[e.reason] || ""); if (inp.value && (e.reason === "stopped" || e.reason === "viewer_stopped")) perguntar(); } });
-    p.catch(function (e) { note.textContent = { not_granted: "O microfone não foi autorizado. Digite a pergunta.", unavailable: "Ditado indisponível neste aparelho. Digite a pergunta.", no_gesture: "Toque de novo em Falar." }[e.code] || "Não foi possível usar o microfone."; });
+    var D = IA.dict;
+    if (D.active()) { IA.falaFim = "pessoa"; clearTimeout(IA.falaT); D.stop(); return; }
+    var base = inp.value.trim();
+    IA.falaFim = ""; IA.falaTxt = base;
+    function el(id) { return document.getElementById(id); }
+    function junta(extra) { var t = (IA.falaTxt + " " + (extra || "")).replace(/\s+/g, " ").trim(); var i = el("qIn"); if (i) i.value = t; return t; }
+    function silencio(ms) { clearTimeout(IA.falaT); IA.falaT = setTimeout(function () { if (IA.dictEst === "listening") { IA.falaFim = "silencio"; D.stop(); } }, ms); }
+    if (!IA.dictLigado) { IA.dictLigado = true;
+      D.onFinal(function (e) { if (!e || !e.text) return; IA.falaTxt = (IA.falaTxt + " " + e.text).replace(/\s+/g, " ").trim(); junta(""); silencio(SIL); });
+      D.onPartial(function (e) { if (!e || !e.text) return; junta(e.text); var n = el("iaNote"); if (n) n.textContent = "Ouvindo… toque em Parar quando terminar."; silencio(SIL); });
+      D.onState(function (e) { var m = el("mic"), n = el("iaNote"), i = el("qIn"); var ouvindo = e.state !== "idle"; IA.dictEst = e.state;
+        if (m) { m.classList.toggle("live", ouvindo); m.lastChild.textContent = ouvindo ? "Parar" : "Falar"; }
+        if (e.state === "starting" && n) n.textContent = "Abrindo o microfone… se o navegador perguntar, toque em Permitir.";
+        if (e.state === "listening") { if (n) n.textContent = "Ouvindo… fale a pergunta. Toque em Parar quando terminar."; silencio(ESPERA); }
+        if (ouvindo) return;
+        clearTimeout(IA.falaT); var quem = IA.falaFim; IA.falaFim = "";
+        var tem = i && i.value.trim();
+        if (tem && (quem === "pessoa" || quem === "silencio")) { if (n) n.textContent = "Entendi. Buscando a resposta…"; perguntar(); return; }
+        if (n) n.textContent = tem && quem ? "O microfone parou. Toque em Falar para continuar a frase, ou em Perguntar." : dictMsg(e.reason, quem);
+      });
+    }
+    if (IA.dictLang === undefined) IA.dictLang = "pt-BR";
+    var p = D.start(IA.dictLang ? { language: IA.dictLang } : {});
+    note.textContent = "Abrindo o microfone… se o navegador perguntar, toque em Permitir.";
+    p.catch(function (e) { clearTimeout(IA.falaT); var c = e && e.code; if (c === "unavailable") IA.dictLang = IA.dictLang === "pt-BR" ? "pt" : null; var n = el("iaNote"); if (n) n.textContent = dictMsg(c, IA.falaFim); });
     return;
   }
   var R = window.SpeechRecognition || window.webkitSpeechRecognition; if (!R) return;
-  if (rec) { try { rec.stop(); } catch (x) {} return; }
-  var falhou = false;
-  function solta() { b.classList.remove("live"); b.lastChild.textContent = "Falar"; rec = null; }
-  rec = new R(); rec.lang = "pt-BR"; rec.continuous = false; rec.interimResults = !IOS; rec.maxAlternatives = 1;
-  rec.onstart = function () { note.textContent = "Ouvindo… fale a pergunta."; };
-  rec.onresult = function (e) { var t = ""; for (var i = 0; i < e.results.length; i++) t += e.results[i][0].transcript; inp.value = t; note.textContent = "Entendi: " + t; };
-  rec.onerror = function (e) { falhou = true;
+  if (rec) { rec.porMim = true; try { rec.stop(); } catch (x) {} return; }
+  var falhou = false, base0 = inp.value.trim(), tSil = null;
+  function solta() { clearTimeout(tSil); b.classList.remove("live"); b.lastChild.textContent = "Falar"; rec = null; }
+  function silencio(ms) { clearTimeout(tSil); tSil = setTimeout(function () { if (rec) { rec.porMim = true; try { rec.stop(); } catch (x) {} } }, ms); }
+  rec = new R(); rec.lang = "pt-BR"; rec.continuous = !IOS; rec.interimResults = !IOS; rec.maxAlternatives = 1;
+  rec.onstart = function () { note.textContent = "Ouvindo… fale com calma. Toque em Parar quando terminar."; silencio(ESPERA); };
+  rec.onresult = function (e) { var t = ""; for (var i = 0; i < e.results.length; i++) t += e.results[i][0].transcript + " "; t = (base0 + " " + t).replace(/\s+/g, " ").trim(); inp.value = t; note.textContent = "Ouvindo… toque em Parar quando terminar."; silencio(SIL); };
+  rec.onerror = function (e) { if (e.error === "no-speech" && inp.value.trim()) return; falhou = true;
     var dica = IOS ? " Toque no campo de texto e use o microfone 🎤 do teclado do iPhone." : " Digite a pergunta ou use as perguntas prontas.";
     note.textContent = ({ "not-allowed": "O navegador não liberou o microfone para esta página.", "service-not-allowed": IOS ? "O iPhone não liberou o reconhecimento de voz para o navegador (Ajustes › Geral › Teclado › Ativar Ditado)." : "O reconhecimento de voz está desligado neste navegador.", "no-speech": "Não ouvi nada. Fale mais perto do microfone.", "audio-capture": "Nenhum microfone encontrado neste aparelho.", network: "A voz do navegador precisa de internet.", aborted: IOS ? "O iPhone interrompeu o reconhecimento de voz do navegador." : "O aparelho interrompeu o microfone." }[e.error] || "Falha na voz (" + e.error + ").") + dica;
     solta(); };
-  rec.onend = function () { solta(); if (!falhou && inp.value.trim()) perguntar(); };
+  rec.onend = function () { var r = rec; solta(); if (falhou || !inp.value.trim()) return;
+    if (IOS || (r && r.porMim)) perguntar(); else note.textContent = "O microfone parou. Toque em Falar para continuar a frase, ou em Perguntar."; };
   b.classList.add("live"); b.lastChild.textContent = "Parar";
   try { rec.start(); } catch (x) { falhou = true; note.textContent = "Não foi possível abrir o microfone." + (IOS ? " Use o microfone 🎤 do teclado do iPhone." : ""); solta(); }
 }
 
+function dictMsg(c, quem) {
+  if (quem === "pessoa" || quem === "silencio") return "Não ouvi nenhuma palavra. Fale mais perto do microfone e tente de novo.";
+  var m = { not_granted: "O microfone está bloqueado para esta página. Clique no cadeado ao lado do endereço › Microfone › Permitir, e no menu da página › Permissões ligue o Ditado. Depois toque em Falar.",
+    dismissed: "A pergunta de permissão foi fechada sem resposta. Toque em Falar e escolha Permitir.",
+    unavailable: "O ditado não está disponível nesta conta ou neste navegador. Use o Chrome ou o Edge no computador, ou digite a pergunta.",
+    rate_limited: "O microfone está em uso por outro ditado (talvez no chat do Claude). Aguarde alguns segundos e toque em Falar.",
+    upstream_error: "O microfone ou o serviço de voz falhou. Confira se o microfone está ligado e tente de novo.",
+    hidden: "O ditado parou porque a janela saiu da tela. Toque em Falar de novo.",
+    viewer_stopped: "Ditado encerrado no botão Parar do Claude.",
+    stopped: "Ditado encerrado.", time_limit: "O ditado chegou ao limite de tempo. Toque em Falar de novo.",
+    no_gesture: "Toque de novo em Falar.", invalid_argument: "Falha ao iniciar o ditado. Toque em Falar de novo." }[c];
+  return (m || "Não foi possível usar o microfone.") + (c ? " (código: " + c + ")" : "");
+}
 /* ---------- navegação ---------- */
 var HIST = [], voltando = false;
 function go(sig) { if (!voltando && sig !== atual) HIST.push(atual); fecharTudo(); side.classList.remove("open"); if (sig === "inicio") { location.hash = ""; renderInicio(); } else { location.hash = sig; renderSol(sig); } atualizaVoltar(); }
